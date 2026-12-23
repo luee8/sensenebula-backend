@@ -1,0 +1,6213 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "智慧校园人脸识别管理系统后端接口",
+    "description": "后端 REST API。统一返回 {code,message,data}，code=0 表示成功。除登录和边缘推送外，均需在请求头使用 Authorization: Bearer <JWT>。",
+    "version": "1.0.0"
+  },
+  "tags": [
+    {
+      "name": "系统认证",
+      "description": "系统用户登录、登出、当前用户、修改密码"
+    },
+    {
+      "name": "人脸抓拍",
+      "description": "抓拍查询和图片代理"
+    },
+    {
+      "name": "告警中心",
+      "description": "告警查询、详情和处置"
+    },
+    {
+      "name": "统计分析",
+      "description": "首页和统计报表"
+    },
+    {
+      "name": "人像库",
+      "description": "人脸库管理及边缘同步"
+    },
+    {
+      "name": "人员管理",
+      "description": "人员档案和照片管理"
+    },
+    {
+      "name": "设备通道",
+      "description": "边缘节点、摄像头和通道"
+    },
+    {
+      "name": "系统管理",
+      "description": "用户、角色和日志"
+    },
+    {
+      "name": "边缘同步",
+      "description": "同步任务、状态、镜像和推送"
+    }
+  ],
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "summary": "用户登录",
+        "deprecated": false,
+        "description": "系统用户登录，返回 JWT。",
+        "tags": [
+          "系统认证"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LoginData"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [],
+        "x-apifox-folder": "系统认证",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "example": {
+                "username": "admin",
+                "password": "Admin@123456"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "summary": "当前用户信息",
+        "deprecated": false,
+        "description": "读取当前 JWT 对应的用户信息。",
+        "tags": [
+          "系统认证"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LoginUserView"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "系统认证",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "summary": "退出登录",
+        "deprecated": false,
+        "description": "记录登出日志；客户端丢弃 JWT。",
+        "tags": [
+          "系统认证"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "系统认证",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/auth/change-password": {
+      "post": {
+        "summary": "修改当前用户密码",
+        "deprecated": false,
+        "description": "修改当前登录用户密码。",
+        "tags": [
+          "系统认证"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "object",
+                      "nullable": true
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "系统认证",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              },
+              "example": {
+                "oldPassword": "Admin@123456",
+                "newPassword": "NewAdmin@123"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/face/captures": {
+      "get": {
+        "summary": "人脸抓拍分页查询",
+        "deprecated": false,
+        "description": "按时间、通道、结果、姓名、相似度等条件查询抓拍；字段为 snake_case。",
+        "tags": [
+          "人脸抓拍"
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "description": "开始日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "description": "结束日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channelId",
+            "in": "query",
+            "required": false,
+            "description": "通道ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "result",
+            "in": "query",
+            "required": false,
+            "description": "比对结果",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "WHITE",
+                "BLACK",
+                "STRANGER",
+                "NO_MATCH",
+                "UNKNOWN"
+              ]
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "description": "姓名/通道名/摄像头名",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "minSimilarity",
+            "in": "query",
+            "required": false,
+            "description": "最小相似度",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "maxSimilarity",
+            "in": "query",
+            "required": false,
+            "description": "最大相似度",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "每页条数（最大100）",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CapturePage"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人脸抓拍",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/face/captures/{id}": {
+      "get": {
+        "summary": "人脸抓拍详情",
+        "deprecated": false,
+        "description": "查看抓拍、比对结果、告警摘要。",
+        "tags": [
+          "人脸抓拍"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "抓拍ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CaptureDetail"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人脸抓拍",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/face/captures/{id}/image": {
+      "get": {
+        "summary": "抓拍图片代理",
+        "deprecated": false,
+        "description": "返回抓拍图片二进制流；后端使用 sessionid 向边缘 /ws 拉取。",
+        "tags": [
+          "人脸抓拍"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "抓拍ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "description": "图片访问令牌（与 Authorization 二选一）",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "图片二进制流",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人脸抓拍",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/face/alarms": {
+      "get": {
+        "summary": "告警分页查询",
+        "deprecated": false,
+        "description": "分页查询人脸告警，支持状态、类型、时间、通道和关键词筛选。",
+        "tags": [
+          "告警中心"
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "description": "开始日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "description": "结束日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channelId",
+            "in": "query",
+            "required": false,
+            "description": "通道ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "处置状态",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "PROCESSING",
+                "HANDLED",
+                "IGNORED"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "告警类型",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FACE_BLACKLIST",
+                "FACE_STRANGER"
+              ]
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "description": "姓名/通道名/处置人",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "每页条数（最大100）",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AlarmPage"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "告警中心",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/alarms": {
+      "get": {
+        "summary": "告警分页查询",
+        "deprecated": false,
+        "description": "分页查询人脸告警，支持状态、类型、时间、通道和关键词筛选。",
+        "tags": [
+          "告警中心"
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "description": "开始日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "description": "结束日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channelId",
+            "in": "query",
+            "required": false,
+            "description": "通道ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "处置状态",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "PROCESSING",
+                "HANDLED",
+                "IGNORED"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "告警类型",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FACE_BLACKLIST",
+                "FACE_STRANGER"
+              ]
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "description": "姓名/通道名/处置人",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "每页条数（最大100）",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AlarmPage"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "告警中心",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/alarms/{id}": {
+      "get": {
+        "summary": "告警详情",
+        "deprecated": false,
+        "description": "查看告警、抓拍、人员、比对信息和处置日志。",
+        "tags": [
+          "告警中心"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "告警ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AlarmDetail"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "告警中心",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/face/alarms/{id}": {
+      "get": {
+        "summary": "告警详情",
+        "deprecated": false,
+        "description": "查看告警、抓拍、人员、比对信息和处置日志。",
+        "tags": [
+          "告警中心"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "告警ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AlarmDetail"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "告警中心",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/alarms/{id}/status": {
+      "put": {
+        "summary": "更新告警处置状态",
+        "deprecated": false,
+        "description": "状态机：PENDING→PROCESSING→HANDLED；PENDING/PROCESSING 可 IGNORED；HANDLED/IGNORED 可重新打开。仅 ADMIN/GUARD。",
+        "tags": [
+          "告警中心"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "告警ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AlarmDetail"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "告警中心",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AlarmStatusRequest"
+              },
+              "example": {
+                "status": "PROCESSING",
+                "remark": "开始核实"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/stats/overview": {
+      "get": {
+        "summary": "首页/区间概览",
+        "deprecated": false,
+        "description": "抓拍数、告警数、状态分布、命中率、办结率。",
+        "tags": [
+          "统计分析"
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "description": "开始日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "description": "结束日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channelId",
+            "in": "query",
+            "required": false,
+            "description": "通道ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StatsOverview"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "统计分析",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/stats/trend": {
+      "get": {
+        "summary": "抓拍/告警趋势",
+        "deprecated": false,
+        "description": "按日聚合抓拍和告警数量。",
+        "tags": [
+          "统计分析"
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "description": "开始日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "description": "结束日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channelId",
+            "in": "query",
+            "required": false,
+            "description": "通道ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TrendItem"
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "统计分析",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/stats/distribution": {
+      "get": {
+        "summary": "告警类型和状态分布",
+        "deprecated": false,
+        "description": "按告警类型、状态统计。",
+        "tags": [
+          "统计分析"
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "description": "开始日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "description": "结束日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "channelId",
+            "in": "query",
+            "required": false,
+            "description": "通道ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DistributionData"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "统计分析",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/stats/rank": {
+      "get": {
+        "summary": "通道抓拍排行",
+        "deprecated": false,
+        "description": "按通道统计抓拍数量，最多20条。",
+        "tags": [
+          "统计分析"
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "description": "开始日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "description": "结束日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ChannelRank"
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "统计分析",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/face-libraries": {
+      "get": {
+        "summary": "人像库分页查询",
+        "deprecated": false,
+        "description": "查询人像库。",
+        "tags": [
+          "人像库"
+        ],
+        "parameters": [
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "description": "库名关键词",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "库类型",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "WHITE",
+                "BLACK",
+                "STRANGER"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "状态",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "每页条数（最大100）",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FaceLibraryPage"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人像库",
+        "x-apifox-status": "released"
+      },
+      "post": {
+        "summary": "新增人像库",
+        "deprecated": false,
+        "description": "管理员新增；syncEdge=false 时只保存本地。",
+        "tags": [
+          "人像库"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FaceLibrary"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人像库",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryRequest"
+              },
+              "example": {
+                "libraryName": "测试库",
+                "libraryType": "WHITE",
+                "description": "课程演示库",
+                "syncEdge": true
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/face-libraries/options": {
+      "get": {
+        "summary": "人像库选项",
+        "deprecated": false,
+        "description": "返回所有启用的人像库，供下拉选择。",
+        "tags": [
+          "人像库"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FaceLibrary"
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人像库",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/face-libraries/{id}": {
+      "get": {
+        "summary": "人像库详情",
+        "deprecated": false,
+        "description": "按ID查看人像库。",
+        "tags": [
+          "人像库"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "人脸库ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FaceLibrary"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人像库",
+        "x-apifox-status": "released"
+      },
+      "put": {
+        "summary": "修改人像库",
+        "deprecated": false,
+        "description": "管理员修改；可触发边缘同步。",
+        "tags": [
+          "人像库"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "人脸库ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FaceLibrary"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人像库",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LibraryRequest"
+              },
+              "example": {
+                "libraryName": "测试库-改",
+                "libraryType": "WHITE",
+                "description": "修改说明",
+                "syncEdge": true
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "delete": {
+        "summary": "停用人像库",
+        "deprecated": false,
+        "description": "管理员停用；被通道绑定时拒绝。",
+        "tags": [
+          "人像库"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "人脸库ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FaceLibrary"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人像库",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/face-libraries/{id}/sync": {
+      "post": {
+        "summary": "同步人像库到边缘",
+        "deprecated": false,
+        "description": "管理员手动把本地库推送到边缘。",
+        "tags": [
+          "人像库"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "人脸库ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FaceLibrary"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人像库",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/face-libraries/sync-from-edge": {
+      "post": {
+        "summary": "从边缘镜像人像库",
+        "deprecated": false,
+        "description": "管理员调用边缘 3.1 查询库并镜像到本地。",
+        "tags": [
+          "人像库"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MirrorResult"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人像库",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/persons": {
+      "get": {
+        "summary": "人员分页查询",
+        "deprecated": false,
+        "description": "按人脸库、姓名、编号、状态筛选；手机号脱敏。",
+        "tags": [
+          "人员管理"
+        ],
+        "parameters": [
+          {
+            "name": "libraryId",
+            "in": "query",
+            "required": false,
+            "description": "人脸库ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "description": "姓名/人员编号",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "状态",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "每页条数（最大100）",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PersonPage"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人员管理",
+        "x-apifox-status": "released"
+      },
+      "post": {
+        "summary": "新增人员",
+        "deprecated": false,
+        "description": "管理员新增人员；syncEdge=false 时只保存本地。",
+        "tags": [
+          "人员管理"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PersonView"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人员管理",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonRequest"
+              },
+              "example": {
+                "libraryId": 1,
+                "personNo": "P001",
+                "name": "张三",
+                "gender": "MALE",
+                "ageGroup": "20-30",
+                "phone": "13800001111",
+                "validFrom": "2026-12-01",
+                "validTo": "2027-12-01",
+                "syncEdge": true
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/persons/{id}": {
+      "get": {
+        "summary": "人员详情",
+        "deprecated": false,
+        "description": "查看人员档案。",
+        "tags": [
+          "人员管理"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "人员ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PersonView"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人员管理",
+        "x-apifox-status": "released"
+      },
+      "put": {
+        "summary": "修改人员",
+        "deprecated": false,
+        "description": "管理员修改人员；可触发边缘同步。",
+        "tags": [
+          "人员管理"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "人员ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PersonView"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人员管理",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonRequest"
+              },
+              "example": {
+                "libraryId": 1,
+                "personNo": "P001",
+                "name": "张三",
+                "gender": "MALE",
+                "ageGroup": "20-30",
+                "phone": "13800001111",
+                "validFrom": "2026-12-01",
+                "validTo": "2027-12-01",
+                "syncEdge": true
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "delete": {
+        "summary": "停用人员",
+        "deprecated": false,
+        "description": "管理员停用人员；不物理删除。",
+        "tags": [
+          "人员管理"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "人员ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PersonView"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人员管理",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/persons/{id}/photo": {
+      "post": {
+        "summary": "上传人员照片",
+        "deprecated": false,
+        "description": "multipart/form-data，字段名 file；jpg/jpeg/png/bmp/tif，最大5MB。",
+        "tags": [
+          "人员管理"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "人员ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PersonView"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人员管理",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "人员照片文件"
+                  }
+                },
+                "required": [
+                  "file"
+                ],
+                "x-apifox-ignore-properties": [],
+                "x-apifox-orders": [
+                  "file"
+                ],
+                "description": "multipart/form-data"
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "get": {
+        "summary": "人员照片代理",
+        "deprecated": false,
+        "description": "返回人员照片二进制流；支持 Authorization 或 token 查询参数。",
+        "tags": [
+          "人员管理"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "人员ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "token",
+            "in": "query",
+            "required": false,
+            "description": "图片访问令牌（与 Authorization 二选一）",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "图片二进制流",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人员管理",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/persons/sync-from-edge": {
+      "post": {
+        "summary": "从边缘镜像人员",
+        "deprecated": false,
+        "description": "管理员调用边缘 3.10 查询库内人员并镜像到本地。",
+        "tags": [
+          "人员管理"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MirrorResult"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "人员管理",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/devices": {
+      "get": {
+        "summary": "设备列表",
+        "deprecated": false,
+        "description": "查询边缘节点和摄像头。",
+        "tags": [
+          "设备通道"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Device"
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "设备通道",
+        "x-apifox-status": "released"
+      },
+      "post": {
+        "summary": "新增设备",
+        "deprecated": false,
+        "description": "管理员登记设备。",
+        "tags": [
+          "设备通道"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Device"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "设备通道",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceRequest"
+              },
+              "example": {
+                "deviceCode": "EDGE-192.168.1.101",
+                "deviceName": "实验室边缘节点",
+                "deviceType": "EDGE_NODE",
+                "model": "SenseNebula-AIE",
+                "ipAddress": "192.168.1.101",
+                "port": 80,
+                "protocol": "HTTP",
+                "accessUser": "admin"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/devices/{id}": {
+      "put": {
+        "summary": "修改设备",
+        "deprecated": false,
+        "description": "管理员修改设备。",
+        "tags": [
+          "设备通道"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "设备ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Device"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "设备通道",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceRequest"
+              },
+              "example": {
+                "deviceCode": "EDGE-192.168.1.101",
+                "deviceName": "实验室边缘节点",
+                "deviceType": "EDGE_NODE",
+                "ipAddress": "192.168.1.101",
+                "port": 80,
+                "protocol": "HTTP"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/channels": {
+      "get": {
+        "summary": "通道列表",
+        "deprecated": false,
+        "description": "查询视频通道和人脸库绑定。",
+        "tags": [
+          "设备通道"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Channel"
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "设备通道",
+        "x-apifox-status": "released"
+      },
+      "post": {
+        "summary": "新增通道",
+        "deprecated": false,
+        "description": "管理员登记通道并绑定人脸库。",
+        "tags": [
+          "设备通道"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Channel"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "设备通道",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelRequest"
+              },
+              "example": {
+                "edgeId": 1,
+                "cameraId": 2,
+                "channelNo": "1",
+                "channelName": "东门",
+                "faceLibraryId": 1,
+                "streamUrl": "rtsp://192.168.1.2/stream",
+                "status": 1
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/channels/{id}": {
+      "put": {
+        "summary": "修改通道",
+        "deprecated": false,
+        "description": "管理员修改通道或绑定的库。",
+        "tags": [
+          "设备通道"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "通道ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Channel"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "设备通道",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChannelRequest"
+              },
+              "example": {
+                "edgeId": 1,
+                "cameraId": 2,
+                "channelNo": "1",
+                "channelName": "东门",
+                "faceLibraryId": 2,
+                "status": 1
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/system/users": {
+      "get": {
+        "summary": "系统用户列表",
+        "deprecated": false,
+        "description": "管理员查询系统用户。",
+        "tags": [
+          "系统管理"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/UserView"
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "系统管理",
+        "x-apifox-status": "released"
+      },
+      "post": {
+        "summary": "创建系统用户",
+        "deprecated": false,
+        "description": "管理员创建用户并分配角色。",
+        "tags": [
+          "系统管理"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserView"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "系统管理",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreateRequest"
+              },
+              "example": {
+                "username": "operator01",
+                "password": "Operator@123",
+                "realName": "值班员01",
+                "phone": "13800001111",
+                "roleId": 2,
+                "status": 1
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/system/users/{id}/status": {
+      "put": {
+        "summary": "修改用户状态",
+        "deprecated": false,
+        "description": "管理员启用/停用用户。",
+        "tags": [
+          "系统管理"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "用户ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": true,
+            "description": "状态：1启用，0停用",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/UserView"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "系统管理",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/system/roles": {
+      "get": {
+        "summary": "角色列表",
+        "deprecated": false,
+        "description": "管理员查询角色。",
+        "tags": [
+          "系统管理"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SysRole"
+                      }
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "系统管理",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/system/logs": {
+      "get": {
+        "summary": "系统操作日志",
+        "deprecated": false,
+        "description": "管理员查询操作日志；字段为 snake_case。",
+        "tags": [
+          "系统管理"
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "description": "开始日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "description": "结束日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "description": "用户ID",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "module",
+            "in": "query",
+            "required": false,
+            "description": "模块",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "description": "操作/详情关键词",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码",
+            "schema": {
+              "type": "integer",
+              "default": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "每页条数（最大100）",
+            "schema": {
+              "type": "integer",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SystemLogPage"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "系统管理",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/sync/trigger": {
+      "post": {
+        "summary": "手动触发边缘同步",
+        "deprecated": false,
+        "description": "管理员手动同步抓拍、告警和当天统计；可选 start/end。",
+        "tags": [
+          "边缘同步"
+        ],
+        "parameters": [
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "description": "开始日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "description": "结束日期/时间：yyyy-MM-dd 或 yyyy-MM-dd HH:mm:ss",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SyncResult"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "边缘同步",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/sync/status": {
+      "get": {
+        "summary": "同步状态",
+        "deprecated": false,
+        "description": "查看定时同步配置、最近同步时间和 sessionid 状态。",
+        "tags": [
+          "边缘同步"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SyncStatus"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "边缘同步",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/sync/libraries-from-edge": {
+      "post": {
+        "summary": "从边缘镜像人像库",
+        "deprecated": false,
+        "description": "管理员调用边缘 3.1 镜像人像库。",
+        "tags": [
+          "边缘同步"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MirrorResult"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "边缘同步",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/sync/persons-from-edge": {
+      "post": {
+        "summary": "从边缘镜像人员",
+        "deprecated": false,
+        "description": "管理员调用边缘 3.10 镜像人员。",
+        "tags": [
+          "边缘同步"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MirrorResult"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-apifox-folder": "边缘同步",
+        "x-apifox-status": "released"
+      }
+    },
+    "/api/edge/push": {
+      "post": {
+        "summary": "接收边缘数据推送",
+        "deprecated": false,
+        "description": "可选推送接口，使用 http_key 校验，不使用系统 JWT。请求体为 data.record 或 record。",
+        "tags": [
+          "边缘同步"
+        ],
+        "parameters": [
+          {
+            "name": "http_key",
+            "in": "header",
+            "required": false,
+            "description": "边缘推送校验 key",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "http_key",
+            "in": "query",
+            "required": false,
+            "description": "边缘推送校验 key（与请求头二选一）",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SyncResult"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "data"
+                  ],
+                  "x-apifox-ignore-properties": [],
+                  "x-apifox-orders": [
+                    "code",
+                    "message",
+                    "data"
+                  ]
+                }
+              }
+            },
+            "x-apifox-name": "成功",
+            "x-apifox-ordering": 0
+          }
+        },
+        "security": [],
+        "x-apifox-folder": "边缘同步",
+        "x-apifox-status": "released",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EdgePushRequest"
+              },
+              "example": {
+                "data": {
+                  "record": []
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "LoginUserView": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "description": "用户ID",
+            "format": "int64"
+          },
+          "username": {
+            "type": "string",
+            "description": "登录用户名"
+          },
+          "realName": {
+            "type": "string",
+            "description": "真实姓名"
+          },
+          "roleCode": {
+            "type": "string",
+            "description": "角色编码：ADMIN/GUARD/VIEWER"
+          },
+          "roleName": {
+            "type": "string",
+            "description": "角色名称"
+          }
+        },
+        "required": [
+          "userId",
+          "username",
+          "realName",
+          "roleCode",
+          "roleName"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "userId",
+          "username",
+          "realName",
+          "roleCode",
+          "roleName"
+        ],
+        "description": "当前登录用户信息"
+      },
+      "LoginData": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "description": "JWT 字符串"
+          },
+          "tokenType": {
+            "type": "string",
+            "description": "令牌类型，固定 Bearer"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "description": "过期时间（秒）"
+          },
+          "user": {
+            "$ref": "#/components/schemas/LoginUserView"
+          }
+        },
+        "required": [
+          "token",
+          "tokenType",
+          "expiresIn",
+          "user"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "token",
+          "tokenType",
+          "expiresIn",
+          "user"
+        ],
+        "description": "登录结果"
+      },
+      "SysRole": {
+        "type": "object",
+        "properties": {
+          "roleId": {
+            "type": "integer",
+            "description": "角色ID",
+            "format": "int64"
+          },
+          "roleCode": {
+            "type": "string",
+            "description": "角色编码",
+            "enum": [
+              "ADMIN",
+              "GUARD",
+              "VIEWER"
+            ]
+          },
+          "roleName": {
+            "type": "string",
+            "description": "角色名称"
+          },
+          "description": {
+            "type": "string",
+            "description": "角色说明",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态：1启用，0停用"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "更新时间",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "roleId",
+          "roleCode",
+          "roleName",
+          "description",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "roleId",
+          "roleCode",
+          "roleName",
+          "description",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "系统角色"
+      },
+      "UserView": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "description": "用户ID",
+            "format": "int64"
+          },
+          "username": {
+            "type": "string",
+            "description": "登录用户名"
+          },
+          "realName": {
+            "type": "string",
+            "description": "真实姓名"
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号（已脱敏）",
+            "nullable": true
+          },
+          "roleId": {
+            "type": "integer",
+            "description": "角色ID",
+            "format": "int64"
+          },
+          "roleCode": {
+            "type": "string",
+            "description": "角色编码",
+            "enum": [
+              "ADMIN",
+              "GUARD",
+              "VIEWER"
+            ]
+          },
+          "roleName": {
+            "type": "string",
+            "description": "角色名称"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态：1启用，0停用"
+          },
+          "lastLoginAt": {
+            "type": "string",
+            "description": "最后登录时间",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "userId",
+          "username",
+          "realName",
+          "phone",
+          "roleId",
+          "roleCode",
+          "roleName",
+          "status",
+          "lastLoginAt",
+          "createdAt"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "userId",
+          "username",
+          "realName",
+          "phone",
+          "roleId",
+          "roleCode",
+          "roleName",
+          "status",
+          "lastLoginAt",
+          "createdAt"
+        ],
+        "description": "系统用户展示信息"
+      },
+      "FaceLibrary": {
+        "type": "object",
+        "properties": {
+          "libraryId": {
+            "type": "integer",
+            "description": "人脸库ID",
+            "format": "int64"
+          },
+          "libraryName": {
+            "type": "string",
+            "description": "人脸库名称"
+          },
+          "libraryType": {
+            "type": "string",
+            "description": "库类型",
+            "enum": [
+              "WHITE",
+              "BLACK",
+              "STRANGER"
+            ]
+          },
+          "externalId": {
+            "type": "string",
+            "description": "边缘节点中的库ID",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "description": "库说明",
+            "nullable": true
+          },
+          "createdBy": {
+            "type": "integer",
+            "description": "创建人ID",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态：1启用，0停用"
+          },
+          "syncStatus": {
+            "type": "integer",
+            "description": "同步状态：0未同步，1已同步，2同步失败"
+          },
+          "lastSyncAt": {
+            "type": "string",
+            "description": "最后同步时间",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "syncMessage": {
+            "type": "string",
+            "description": "同步结果说明",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "更新时间",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "libraryId",
+          "libraryName",
+          "libraryType",
+          "externalId",
+          "description",
+          "createdBy",
+          "status",
+          "syncStatus",
+          "lastSyncAt",
+          "syncMessage",
+          "createdAt",
+          "updatedAt"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "libraryId",
+          "libraryName",
+          "libraryType",
+          "externalId",
+          "description",
+          "createdBy",
+          "status",
+          "syncStatus",
+          "lastSyncAt",
+          "syncMessage",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "人脸库"
+      },
+      "PersonView": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "integer",
+            "description": "人员ID",
+            "format": "int64"
+          },
+          "libraryId": {
+            "type": "integer",
+            "description": "所属人脸库ID",
+            "format": "int64"
+          },
+          "libraryName": {
+            "type": "string",
+            "description": "所属人脸库名称",
+            "nullable": true
+          },
+          "personNo": {
+            "type": "string",
+            "description": "人员编号"
+          },
+          "externalId": {
+            "type": "string",
+            "description": "边缘节点人员图片ID",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "description": "姓名"
+          },
+          "gender": {
+            "type": "string",
+            "description": "性别",
+            "enum": [
+              "MALE",
+              "FEMALE",
+              "UNKNOWN"
+            ]
+          },
+          "ageGroup": {
+            "type": "string",
+            "description": "年龄段/年龄",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号（已脱敏）",
+            "nullable": true
+          },
+          "photoUrl": {
+            "type": "string",
+            "description": "照片路径",
+            "nullable": true
+          },
+          "validFrom": {
+            "type": "string",
+            "description": "有效期开始",
+            "nullable": true,
+            "format": "date"
+          },
+          "validTo": {
+            "type": "string",
+            "description": "有效期结束",
+            "nullable": true,
+            "format": "date"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态：1有效，0停用"
+          },
+          "syncStatus": {
+            "type": "integer",
+            "description": "同步状态：0未同步，1已同步，2同步失败"
+          },
+          "lastSyncAt": {
+            "type": "string",
+            "description": "最后同步时间",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "syncMessage": {
+            "type": "string",
+            "description": "同步结果说明",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "personId",
+          "libraryId",
+          "libraryName",
+          "personNo",
+          "externalId",
+          "name",
+          "gender",
+          "ageGroup",
+          "phone",
+          "photoUrl",
+          "validFrom",
+          "validTo",
+          "status",
+          "syncStatus",
+          "lastSyncAt",
+          "syncMessage",
+          "createdAt"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "personId",
+          "libraryId",
+          "libraryName",
+          "personNo",
+          "externalId",
+          "name",
+          "gender",
+          "ageGroup",
+          "phone",
+          "photoUrl",
+          "validFrom",
+          "validTo",
+          "status",
+          "syncStatus",
+          "lastSyncAt",
+          "syncMessage",
+          "createdAt"
+        ],
+        "description": "人员档案展示信息"
+      },
+      "CaptureView": {
+        "type": "object",
+        "properties": {
+          "capture_id": {
+            "type": "integer",
+            "description": "抓拍ID"
+          },
+          "capture_time": {
+            "type": "string",
+            "description": "抓拍时间",
+            "format": "date-time"
+          },
+          "channel_id": {
+            "type": "integer",
+            "description": "通道ID"
+          },
+          "channel_name": {
+            "type": "string",
+            "description": "通道名称",
+            "nullable": true
+          },
+          "camera_name": {
+            "type": "string",
+            "description": "摄像头名称",
+            "nullable": true
+          },
+          "image_url": {
+            "type": "string",
+            "description": "抓拍图片路径",
+            "nullable": true
+          },
+          "trigger_type": {
+            "type": "string",
+            "description": "触发方式",
+            "nullable": true
+          },
+          "quality_score": {
+            "type": "number",
+            "description": "抓拍质量分",
+            "nullable": true
+          },
+          "source_type": {
+            "type": "string",
+            "description": "来源：EDGE_API/EDGE_PUSH/MANUAL"
+          },
+          "source_record_id": {
+            "type": "string",
+            "description": "边缘源记录ID"
+          },
+          "face_library_id": {
+            "type": "integer",
+            "description": "命中的人脸库ID",
+            "nullable": true
+          },
+          "library_name": {
+            "type": "string",
+            "description": "命中的人脸库名称",
+            "nullable": true
+          },
+          "person_id": {
+            "type": "integer",
+            "description": "命中的人员ID",
+            "nullable": true
+          },
+          "person_name": {
+            "type": "string",
+            "description": "命中的人员姓名",
+            "nullable": true
+          },
+          "similarity": {
+            "type": "number",
+            "description": "相似度（0-100）",
+            "nullable": true
+          },
+          "match_result": {
+            "type": "string",
+            "description": "比对结果",
+            "enum": [
+              "WHITE",
+              "BLACK",
+              "STRANGER",
+              "NO_MATCH",
+              "UNKNOWN"
+            ]
+          },
+          "gender": {
+            "type": "string",
+            "description": "性别",
+            "nullable": true,
+            "enum": [
+              "MALE",
+              "FEMALE",
+              "UNKNOWN"
+            ]
+          },
+          "age_group": {
+            "type": "string",
+            "description": "年龄/年龄段",
+            "nullable": true
+          },
+          "has_mask": {
+            "type": "integer",
+            "description": "是否佩戴口罩",
+            "nullable": true
+          },
+          "has_hat": {
+            "type": "integer",
+            "description": "是否佩戴帽子",
+            "nullable": true
+          },
+          "has_glasses": {
+            "type": "integer",
+            "description": "是否佩戴眼镜",
+            "nullable": true
+          },
+          "has_mustache": {
+            "type": "integer",
+            "description": "是否有胡须",
+            "nullable": true
+          },
+          "expression": {
+            "type": "string",
+            "description": "表情",
+            "nullable": true
+          }
+        },
+        "required": [
+          "capture_id",
+          "capture_time",
+          "channel_id",
+          "channel_name",
+          "camera_name",
+          "image_url",
+          "trigger_type",
+          "quality_score",
+          "source_type",
+          "source_record_id",
+          "face_library_id",
+          "library_name",
+          "person_id",
+          "person_name",
+          "similarity",
+          "match_result",
+          "gender",
+          "age_group",
+          "has_mask",
+          "has_hat",
+          "has_glasses",
+          "has_mustache",
+          "expression"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "capture_id",
+          "capture_time",
+          "channel_id",
+          "channel_name",
+          "camera_name",
+          "image_url",
+          "trigger_type",
+          "quality_score",
+          "source_type",
+          "source_record_id",
+          "face_library_id",
+          "library_name",
+          "person_id",
+          "person_name",
+          "similarity",
+          "match_result",
+          "gender",
+          "age_group",
+          "has_mask",
+          "has_hat",
+          "has_glasses",
+          "has_mustache",
+          "expression"
+        ],
+        "description": "人脸抓拍列表项（字段为 snake_case）"
+      },
+      "CaptureAlarm": {
+        "type": "object",
+        "properties": {
+          "alarm_id": {
+            "type": "integer",
+            "description": "告警ID"
+          },
+          "alarm_type": {
+            "type": "string",
+            "description": "告警类型"
+          },
+          "alarm_level": {
+            "type": "integer",
+            "description": "告警级别：1高，2中，3低"
+          },
+          "alarm_time": {
+            "type": "string",
+            "description": "告警时间",
+            "format": "date-time"
+          },
+          "alarm_status": {
+            "type": "string",
+            "description": "处置状态",
+            "enum": [
+              "PENDING",
+              "PROCESSING",
+              "HANDLED",
+              "IGNORED"
+            ]
+          },
+          "handled_by": {
+            "type": "integer",
+            "description": "处置人ID",
+            "nullable": true
+          },
+          "handled_at": {
+            "type": "string",
+            "description": "处置时间",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "handle_remark": {
+            "type": "string",
+            "description": "处置备注",
+            "nullable": true
+          }
+        },
+        "required": [
+          "alarm_id",
+          "alarm_type",
+          "alarm_level",
+          "alarm_time",
+          "alarm_status",
+          "handled_by",
+          "handled_at",
+          "handle_remark"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "alarm_id",
+          "alarm_type",
+          "alarm_level",
+          "alarm_time",
+          "alarm_status",
+          "handled_by",
+          "handled_at",
+          "handle_remark"
+        ],
+        "description": "抓拍详情中嵌入的告警摘要"
+      },
+      "CaptureDetail": {
+        "type": "object",
+        "properties": {
+          "capture_id": {
+            "type": "integer",
+            "description": "抓拍ID"
+          },
+          "capture_time": {
+            "type": "string",
+            "description": "抓拍时间",
+            "format": "date-time"
+          },
+          "channel_id": {
+            "type": "integer",
+            "description": "通道ID"
+          },
+          "channel_name": {
+            "type": "string",
+            "description": "通道名称",
+            "nullable": true
+          },
+          "camera_name": {
+            "type": "string",
+            "description": "摄像头名称",
+            "nullable": true
+          },
+          "image_url": {
+            "type": "string",
+            "description": "抓拍图片路径",
+            "nullable": true
+          },
+          "trigger_type": {
+            "type": "string",
+            "description": "触发方式",
+            "nullable": true
+          },
+          "quality_score": {
+            "type": "number",
+            "description": "抓拍质量分",
+            "nullable": true
+          },
+          "source_type": {
+            "type": "string",
+            "description": "来源"
+          },
+          "source_record_id": {
+            "type": "string",
+            "description": "边缘源记录ID"
+          },
+          "face_library_id": {
+            "type": "integer",
+            "description": "人脸库ID",
+            "nullable": true
+          },
+          "library_name": {
+            "type": "string",
+            "description": "人脸库名称",
+            "nullable": true
+          },
+          "person_id": {
+            "type": "integer",
+            "description": "人员ID",
+            "nullable": true
+          },
+          "person_name": {
+            "type": "string",
+            "description": "人员姓名",
+            "nullable": true
+          },
+          "person_no": {
+            "type": "string",
+            "description": "人员编号",
+            "nullable": true
+          },
+          "photo_url": {
+            "type": "string",
+            "description": "人员照片路径",
+            "nullable": true
+          },
+          "similarity": {
+            "type": "number",
+            "description": "相似度",
+            "nullable": true
+          },
+          "match_result": {
+            "type": "string",
+            "description": "比对结果",
+            "enum": [
+              "WHITE",
+              "BLACK",
+              "STRANGER",
+              "NO_MATCH",
+              "UNKNOWN"
+            ]
+          },
+          "gender": {
+            "type": "string",
+            "description": "性别",
+            "nullable": true,
+            "enum": [
+              "MALE",
+              "FEMALE",
+              "UNKNOWN"
+            ]
+          },
+          "age_group": {
+            "type": "string",
+            "description": "年龄/年龄段",
+            "nullable": true
+          },
+          "has_mask": {
+            "type": "integer",
+            "description": "是否佩戴口罩",
+            "nullable": true
+          },
+          "has_hat": {
+            "type": "integer",
+            "description": "是否佩戴帽子",
+            "nullable": true
+          },
+          "has_glasses": {
+            "type": "integer",
+            "description": "是否佩戴眼镜",
+            "nullable": true
+          },
+          "has_mustache": {
+            "type": "integer",
+            "description": "是否有胡须",
+            "nullable": true
+          },
+          "expression": {
+            "type": "string",
+            "description": "表情",
+            "nullable": true
+          },
+          "alarms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaptureAlarm"
+            }
+          }
+        },
+        "required": [
+          "capture_id",
+          "capture_time",
+          "channel_id",
+          "channel_name",
+          "camera_name",
+          "image_url",
+          "trigger_type",
+          "quality_score",
+          "source_type",
+          "source_record_id",
+          "face_library_id",
+          "library_name",
+          "person_id",
+          "person_name",
+          "person_no",
+          "photo_url",
+          "similarity",
+          "match_result",
+          "gender",
+          "age_group",
+          "has_mask",
+          "has_hat",
+          "has_glasses",
+          "has_mustache",
+          "expression",
+          "alarms"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "capture_id",
+          "capture_time",
+          "channel_id",
+          "channel_name",
+          "camera_name",
+          "image_url",
+          "trigger_type",
+          "quality_score",
+          "source_type",
+          "source_record_id",
+          "face_library_id",
+          "library_name",
+          "person_id",
+          "person_name",
+          "person_no",
+          "photo_url",
+          "similarity",
+          "match_result",
+          "gender",
+          "age_group",
+          "has_mask",
+          "has_hat",
+          "has_glasses",
+          "has_mustache",
+          "expression",
+          "alarms"
+        ],
+        "description": "人脸抓拍详情"
+      },
+      "AlarmView": {
+        "type": "object",
+        "properties": {
+          "alarm_id": {
+            "type": "integer",
+            "description": "告警ID"
+          },
+          "alarm_type": {
+            "type": "string",
+            "description": "告警类型",
+            "enum": [
+              "FACE_BLACKLIST",
+              "FACE_STRANGER"
+            ]
+          },
+          "alarm_level": {
+            "type": "integer",
+            "description": "告警级别：1高，2中，3低"
+          },
+          "alarm_time": {
+            "type": "string",
+            "description": "告警时间",
+            "format": "date-time"
+          },
+          "alarm_status": {
+            "type": "string",
+            "description": "处置状态",
+            "enum": [
+              "PENDING",
+              "PROCESSING",
+              "HANDLED",
+              "IGNORED"
+            ]
+          },
+          "capture_id": {
+            "type": "integer",
+            "description": "关联抓拍ID"
+          },
+          "capture_time": {
+            "type": "string",
+            "description": "抓拍时间",
+            "format": "date-time"
+          },
+          "image_url": {
+            "type": "string",
+            "description": "抓拍图片路径",
+            "nullable": true
+          },
+          "channel_id": {
+            "type": "integer",
+            "description": "通道ID"
+          },
+          "channel_name": {
+            "type": "string",
+            "description": "通道名称",
+            "nullable": true
+          },
+          "camera_name": {
+            "type": "string",
+            "description": "摄像头名称",
+            "nullable": true
+          },
+          "person_name": {
+            "type": "string",
+            "description": "人员姓名",
+            "nullable": true
+          },
+          "handled_by": {
+            "type": "integer",
+            "description": "处置人ID",
+            "nullable": true
+          },
+          "handler_name": {
+            "type": "string",
+            "description": "处置人姓名",
+            "nullable": true
+          },
+          "handled_at": {
+            "type": "string",
+            "description": "处置时间",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "handle_remark": {
+            "type": "string",
+            "description": "处置备注",
+            "nullable": true
+          }
+        },
+        "required": [
+          "alarm_id",
+          "alarm_type",
+          "alarm_level",
+          "alarm_time",
+          "alarm_status",
+          "capture_id",
+          "capture_time",
+          "image_url",
+          "channel_id",
+          "channel_name",
+          "camera_name",
+          "person_name",
+          "handled_by",
+          "handler_name",
+          "handled_at",
+          "handle_remark"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "alarm_id",
+          "alarm_type",
+          "alarm_level",
+          "alarm_time",
+          "alarm_status",
+          "capture_id",
+          "capture_time",
+          "image_url",
+          "channel_id",
+          "channel_name",
+          "camera_name",
+          "person_name",
+          "handled_by",
+          "handler_name",
+          "handled_at",
+          "handle_remark"
+        ],
+        "description": "告警列表项（字段为 snake_case）"
+      },
+      "AlarmLogItem": {
+        "type": "object",
+        "properties": {
+          "log_id": {
+            "type": "integer",
+            "description": "日志ID"
+          },
+          "action": {
+            "type": "string",
+            "description": "动作",
+            "enum": [
+              "CREATE",
+              "ASSIGN",
+              "HANDLE",
+              "IGNORE",
+              "REOPEN"
+            ]
+          },
+          "from_status": {
+            "type": "string",
+            "description": "变更前状态",
+            "nullable": true
+          },
+          "to_status": {
+            "type": "string",
+            "description": "变更后状态",
+            "nullable": true
+          },
+          "remark": {
+            "type": "string",
+            "description": "备注",
+            "nullable": true
+          },
+          "created_at": {
+            "type": "string",
+            "description": "记录时间",
+            "format": "date-time"
+          },
+          "operator_id": {
+            "type": "integer",
+            "description": "操作人ID",
+            "nullable": true
+          },
+          "operator_name": {
+            "type": "string",
+            "description": "操作人姓名",
+            "nullable": true
+          }
+        },
+        "required": [
+          "log_id",
+          "action",
+          "from_status",
+          "to_status",
+          "remark",
+          "created_at",
+          "operator_id",
+          "operator_name"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "log_id",
+          "action",
+          "from_status",
+          "to_status",
+          "remark",
+          "created_at",
+          "operator_id",
+          "operator_name"
+        ],
+        "description": "告警处置日志"
+      },
+      "AlarmDetail": {
+        "type": "object",
+        "properties": {
+          "alarm_id": {
+            "type": "integer",
+            "description": "告警ID"
+          },
+          "alarm_type": {
+            "type": "string",
+            "description": "告警类型",
+            "enum": [
+              "FACE_BLACKLIST",
+              "FACE_STRANGER"
+            ]
+          },
+          "alarm_level": {
+            "type": "integer",
+            "description": "告警级别"
+          },
+          "alarm_time": {
+            "type": "string",
+            "description": "告警时间",
+            "format": "date-time"
+          },
+          "alarm_status": {
+            "type": "string",
+            "description": "处置状态",
+            "enum": [
+              "PENDING",
+              "PROCESSING",
+              "HANDLED",
+              "IGNORED"
+            ]
+          },
+          "capture_id": {
+            "type": "integer",
+            "description": "关联抓拍ID"
+          },
+          "handled_by": {
+            "type": "integer",
+            "description": "处置人ID",
+            "nullable": true
+          },
+          "handled_at": {
+            "type": "string",
+            "description": "处置时间",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "handle_remark": {
+            "type": "string",
+            "description": "处置备注",
+            "nullable": true
+          },
+          "capture_time": {
+            "type": "string",
+            "description": "抓拍时间",
+            "format": "date-time"
+          },
+          "image_url": {
+            "type": "string",
+            "description": "抓拍图片路径",
+            "nullable": true
+          },
+          "channel_id": {
+            "type": "integer",
+            "description": "通道ID"
+          },
+          "channel_name": {
+            "type": "string",
+            "description": "通道名称",
+            "nullable": true
+          },
+          "camera_name": {
+            "type": "string",
+            "description": "摄像头名称",
+            "nullable": true
+          },
+          "person_name": {
+            "type": "string",
+            "description": "人员姓名",
+            "nullable": true
+          },
+          "handler_name": {
+            "type": "string",
+            "description": "处置人姓名",
+            "nullable": true
+          },
+          "similarity": {
+            "type": "number",
+            "description": "相似度",
+            "nullable": true
+          },
+          "match_result": {
+            "type": "string",
+            "description": "比对结果",
+            "enum": [
+              "WHITE",
+              "BLACK",
+              "STRANGER",
+              "NO_MATCH",
+              "UNKNOWN"
+            ]
+          },
+          "gender": {
+            "type": "string",
+            "description": "性别",
+            "nullable": true,
+            "enum": [
+              "MALE",
+              "FEMALE",
+              "UNKNOWN"
+            ]
+          },
+          "age_group": {
+            "type": "string",
+            "description": "年龄/年龄段",
+            "nullable": true
+          },
+          "has_mask": {
+            "type": "integer",
+            "description": "是否佩戴口罩",
+            "nullable": true
+          },
+          "has_hat": {
+            "type": "integer",
+            "description": "是否佩戴帽子",
+            "nullable": true
+          },
+          "has_glasses": {
+            "type": "integer",
+            "description": "是否佩戴眼镜",
+            "nullable": true
+          },
+          "has_mustache": {
+            "type": "integer",
+            "description": "是否有胡须",
+            "nullable": true
+          },
+          "expression": {
+            "type": "string",
+            "description": "表情",
+            "nullable": true
+          },
+          "logs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlarmLogItem"
+            }
+          }
+        },
+        "required": [
+          "alarm_id",
+          "alarm_type",
+          "alarm_level",
+          "alarm_time",
+          "alarm_status",
+          "capture_id",
+          "handled_by",
+          "handled_at",
+          "handle_remark",
+          "capture_time",
+          "image_url",
+          "channel_id",
+          "channel_name",
+          "camera_name",
+          "person_name",
+          "handler_name",
+          "similarity",
+          "match_result",
+          "gender",
+          "age_group",
+          "has_mask",
+          "has_hat",
+          "has_glasses",
+          "has_mustache",
+          "expression",
+          "logs"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "alarm_id",
+          "alarm_type",
+          "alarm_level",
+          "alarm_time",
+          "alarm_status",
+          "capture_id",
+          "handled_by",
+          "handled_at",
+          "handle_remark",
+          "capture_time",
+          "image_url",
+          "channel_id",
+          "channel_name",
+          "camera_name",
+          "person_name",
+          "handler_name",
+          "similarity",
+          "match_result",
+          "gender",
+          "age_group",
+          "has_mask",
+          "has_hat",
+          "has_glasses",
+          "has_mustache",
+          "expression",
+          "logs"
+        ],
+        "description": "告警详情"
+      },
+      "Device": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "integer",
+            "description": "设备ID",
+            "format": "int64"
+          },
+          "deviceCode": {
+            "type": "string",
+            "description": "设备编码"
+          },
+          "deviceName": {
+            "type": "string",
+            "description": "设备名称"
+          },
+          "deviceType": {
+            "type": "string",
+            "description": "设备类型",
+            "enum": [
+              "CAMERA",
+              "EDGE_NODE"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "description": "设备型号",
+            "nullable": true
+          },
+          "ipAddress": {
+            "type": "string",
+            "description": "设备IP"
+          },
+          "port": {
+            "type": "integer",
+            "description": "端口"
+          },
+          "protocol": {
+            "type": "string",
+            "description": "协议"
+          },
+          "accessUser": {
+            "type": "string",
+            "description": "设备登录用户名",
+            "nullable": true
+          },
+          "onlineStatus": {
+            "type": "integer",
+            "description": "在线状态：1在线，0离线"
+          },
+          "lastHeartbeatAt": {
+            "type": "string",
+            "description": "最后心跳时间",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "remark": {
+            "type": "string",
+            "description": "备注",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "更新时间",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "deviceId",
+          "deviceCode",
+          "deviceName",
+          "deviceType",
+          "model",
+          "ipAddress",
+          "port",
+          "protocol",
+          "accessUser",
+          "onlineStatus",
+          "lastHeartbeatAt",
+          "remark",
+          "createdAt",
+          "updatedAt"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "deviceId",
+          "deviceCode",
+          "deviceName",
+          "deviceType",
+          "model",
+          "ipAddress",
+          "port",
+          "protocol",
+          "accessUser",
+          "onlineStatus",
+          "lastHeartbeatAt",
+          "remark",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "设备（不返回 accessSecret）"
+      },
+      "Channel": {
+        "type": "object",
+        "properties": {
+          "channelId": {
+            "type": "integer",
+            "description": "通道ID",
+            "format": "int64"
+          },
+          "edgeId": {
+            "type": "integer",
+            "description": "所属边缘节点设备ID",
+            "format": "int64"
+          },
+          "cameraId": {
+            "type": "integer",
+            "description": "关联摄像头ID",
+            "nullable": true,
+            "format": "int64"
+          },
+          "channelNo": {
+            "type": "string",
+            "description": "通道编号"
+          },
+          "channelName": {
+            "type": "string",
+            "description": "通道名称"
+          },
+          "faceLibraryId": {
+            "type": "integer",
+            "description": "绑定人脸库ID",
+            "nullable": true,
+            "format": "int64"
+          },
+          "streamUrl": {
+            "type": "string",
+            "description": "RTSP地址",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "创建时间",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "更新时间",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "channelId",
+          "edgeId",
+          "cameraId",
+          "channelNo",
+          "channelName",
+          "faceLibraryId",
+          "streamUrl",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "channelId",
+          "edgeId",
+          "cameraId",
+          "channelNo",
+          "channelName",
+          "faceLibraryId",
+          "streamUrl",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ],
+        "description": "视频通道"
+      },
+      "SystemLogItem": {
+        "type": "object",
+        "properties": {
+          "log_id": {
+            "type": "integer",
+            "description": "日志ID"
+          },
+          "user_id": {
+            "type": "integer",
+            "description": "操作用户ID",
+            "nullable": true
+          },
+          "user_name": {
+            "type": "string",
+            "description": "操作用户姓名",
+            "nullable": true
+          },
+          "module": {
+            "type": "string",
+            "description": "模块"
+          },
+          "operation": {
+            "type": "string",
+            "description": "操作"
+          },
+          "method": {
+            "type": "string",
+            "description": "HTTP方法",
+            "nullable": true
+          },
+          "path": {
+            "type": "string",
+            "description": "请求路径",
+            "nullable": true
+          },
+          "ip": {
+            "type": "string",
+            "description": "客户端IP",
+            "nullable": true
+          },
+          "detail": {
+            "type": "string",
+            "description": "操作详情",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "description": "结果：1成功，0失败"
+          },
+          "created_at": {
+            "type": "string",
+            "description": "记录时间",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "log_id",
+          "user_id",
+          "user_name",
+          "module",
+          "operation",
+          "method",
+          "path",
+          "ip",
+          "detail",
+          "status",
+          "created_at"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "log_id",
+          "user_id",
+          "user_name",
+          "module",
+          "operation",
+          "method",
+          "path",
+          "ip",
+          "detail",
+          "status",
+          "created_at"
+        ],
+        "description": "系统操作日志（字段为 snake_case）"
+      },
+      "StatsOverview": {
+        "type": "object",
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "description": "开始日期",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "description": "结束日期",
+            "format": "date"
+          },
+          "captureCount": {
+            "type": "integer",
+            "description": "抓拍总数"
+          },
+          "alarmCount": {
+            "type": "integer",
+            "description": "告警总数"
+          },
+          "pendingCount": {
+            "type": "integer",
+            "description": "待处理数"
+          },
+          "processingCount": {
+            "type": "integer",
+            "description": "处理中数"
+          },
+          "handledCount": {
+            "type": "integer",
+            "description": "已处理数"
+          },
+          "ignoredCount": {
+            "type": "integer",
+            "description": "已忽略数"
+          },
+          "faceHitRate": {
+            "type": "number",
+            "description": "人脸命中率（百分比）"
+          },
+          "alarmCloseRate": {
+            "type": "number",
+            "description": "告警办结率（百分比）"
+          }
+        },
+        "required": [
+          "startDate",
+          "endDate",
+          "captureCount",
+          "alarmCount",
+          "pendingCount",
+          "processingCount",
+          "handledCount",
+          "ignoredCount",
+          "faceHitRate",
+          "alarmCloseRate"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "startDate",
+          "endDate",
+          "captureCount",
+          "alarmCount",
+          "pendingCount",
+          "processingCount",
+          "handledCount",
+          "ignoredCount",
+          "faceHitRate",
+          "alarmCloseRate"
+        ],
+        "description": "首页/区间概览"
+      },
+      "TrendItem": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "日期",
+            "format": "date"
+          },
+          "captureCount": {
+            "type": "integer",
+            "description": "抓拍数"
+          },
+          "alarmCount": {
+            "type": "integer",
+            "description": "告警数"
+          }
+        },
+        "required": [
+          "date",
+          "captureCount",
+          "alarmCount"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "date",
+          "captureCount",
+          "alarmCount"
+        ],
+        "description": "趋势按日数据"
+      },
+      "AlarmTypeCount": {
+        "type": "object",
+        "properties": {
+          "alarm_type": {
+            "type": "string",
+            "description": "告警类型"
+          },
+          "count": {
+            "type": "integer",
+            "description": "数量"
+          }
+        },
+        "required": [
+          "alarm_type",
+          "count"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "alarm_type",
+          "count"
+        ],
+        "description": "告警类型分布项"
+      },
+      "AlarmStatusCount": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "告警状态"
+          },
+          "count": {
+            "type": "integer",
+            "description": "数量"
+          }
+        },
+        "required": [
+          "status",
+          "count"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "status",
+          "count"
+        ],
+        "description": "告警状态分布项"
+      },
+      "DistributionData": {
+        "type": "object",
+        "properties": {
+          "byType": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlarmTypeCount"
+            }
+          },
+          "byStatus": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlarmStatusCount"
+            }
+          }
+        },
+        "required": [
+          "byType",
+          "byStatus"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "byType",
+          "byStatus"
+        ],
+        "description": "告警分布数据"
+      },
+      "ChannelRank": {
+        "type": "object",
+        "properties": {
+          "channel_id": {
+            "type": "integer",
+            "description": "通道ID"
+          },
+          "channel_name": {
+            "type": "string",
+            "description": "通道名称",
+            "nullable": true
+          },
+          "capture_count": {
+            "type": "integer",
+            "description": "抓拍数"
+          }
+        },
+        "required": [
+          "channel_id",
+          "channel_name",
+          "capture_count"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "channel_id",
+          "channel_name",
+          "capture_count"
+        ],
+        "description": "通道抓拍排行项"
+      },
+      "SyncResult": {
+        "type": "object",
+        "properties": {
+          "startedAt": {
+            "type": "string",
+            "description": "开始时间",
+            "format": "date-time"
+          },
+          "finishedAt": {
+            "type": "string",
+            "description": "结束时间",
+            "format": "date-time"
+          },
+          "success": {
+            "type": "boolean",
+            "description": "是否成功"
+          },
+          "captureCount": {
+            "type": "integer",
+            "description": "本次新增抓拍数"
+          },
+          "alarmCount": {
+            "type": "integer",
+            "description": "本次新增告警数"
+          },
+          "libraryCount": {
+            "type": "integer",
+            "description": "本次新增镜像库数"
+          },
+          "personCount": {
+            "type": "integer",
+            "description": "本次新增镜像人员数"
+          },
+          "skippedCount": {
+            "type": "integer",
+            "description": "重复跳过数"
+          },
+          "failedCount": {
+            "type": "integer",
+            "description": "失败数"
+          },
+          "message": {
+            "type": "string",
+            "description": "结果说明"
+          },
+          "edgeTodayStats": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "边缘当天统计结果"
+          }
+        },
+        "required": [
+          "startedAt",
+          "finishedAt",
+          "success",
+          "captureCount",
+          "alarmCount",
+          "libraryCount",
+          "personCount",
+          "skippedCount",
+          "failedCount",
+          "message",
+          "edgeTodayStats"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "startedAt",
+          "finishedAt",
+          "success",
+          "captureCount",
+          "alarmCount",
+          "libraryCount",
+          "personCount",
+          "skippedCount",
+          "failedCount",
+          "message",
+          "edgeTodayStats"
+        ],
+        "description": "同步结果"
+      },
+      "SyncStatus": {
+        "type": "object",
+        "properties": {
+          "syncEnabled": {
+            "type": "boolean",
+            "description": "是否开启定时同步"
+          },
+          "captureSyncEnabled": {
+            "type": "boolean",
+            "description": "是否同步抓拍"
+          },
+          "alarmSyncEnabled": {
+            "type": "boolean",
+            "description": "是否同步告警"
+          },
+          "lastCaptureSyncAt": {
+            "type": "string",
+            "description": "最后抓拍同步时间",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "lastAlarmSyncAt": {
+            "type": "string",
+            "description": "最后告警同步时间",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "lastStatsSyncAt": {
+            "type": "string",
+            "description": "最后统计同步时间",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "lastResult": {
+            "$ref": "#/components/schemas/SyncResult"
+          },
+          "edgeSessionActive": {
+            "type": "boolean",
+            "description": "边缘 sessionid 是否有效"
+          },
+          "edgeSessionLastUsedAt": {
+            "type": "string",
+            "description": "边缘 sessionid 最后使用时间",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "syncEnabled",
+          "captureSyncEnabled",
+          "alarmSyncEnabled",
+          "lastCaptureSyncAt",
+          "lastAlarmSyncAt",
+          "lastStatsSyncAt",
+          "lastResult",
+          "edgeSessionActive",
+          "edgeSessionLastUsedAt"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "syncEnabled",
+          "captureSyncEnabled",
+          "alarmSyncEnabled",
+          "lastCaptureSyncAt",
+          "lastAlarmSyncAt",
+          "lastStatsSyncAt",
+          "lastResult",
+          "edgeSessionActive",
+          "edgeSessionLastUsedAt"
+        ],
+        "description": "同步状态"
+      },
+      "MirrorResult": {
+        "type": "object",
+        "properties": {
+          "mirrored": {
+            "type": "integer",
+            "description": "镜像数量"
+          }
+        },
+        "required": [
+          "mirrored"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "mirrored"
+        ],
+        "description": "镜像结果"
+      },
+      "CapturePage": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CaptureView"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "总条数"
+          },
+          "page": {
+            "type": "integer",
+            "description": "页码"
+          },
+          "size": {
+            "type": "integer",
+            "description": "每页条数"
+          }
+        },
+        "required": [
+          "list",
+          "total",
+          "page",
+          "size"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "list",
+          "total",
+          "page",
+          "size"
+        ],
+        "description": "抓拍分页"
+      },
+      "AlarmPage": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlarmView"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "总条数"
+          },
+          "page": {
+            "type": "integer",
+            "description": "页码"
+          },
+          "size": {
+            "type": "integer",
+            "description": "每页条数"
+          }
+        },
+        "required": [
+          "list",
+          "total",
+          "page",
+          "size"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "list",
+          "total",
+          "page",
+          "size"
+        ],
+        "description": "告警分页"
+      },
+      "FaceLibraryPage": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FaceLibrary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "总条数"
+          },
+          "page": {
+            "type": "integer",
+            "description": "页码"
+          },
+          "size": {
+            "type": "integer",
+            "description": "每页条数"
+          }
+        },
+        "required": [
+          "list",
+          "total",
+          "page",
+          "size"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "list",
+          "total",
+          "page",
+          "size"
+        ],
+        "description": "人脸库分页"
+      },
+      "PersonPage": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonView"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "总条数"
+          },
+          "page": {
+            "type": "integer",
+            "description": "页码"
+          },
+          "size": {
+            "type": "integer",
+            "description": "每页条数"
+          }
+        },
+        "required": [
+          "list",
+          "total",
+          "page",
+          "size"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "list",
+          "total",
+          "page",
+          "size"
+        ],
+        "description": "人员分页"
+      },
+      "SystemLogPage": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SystemLogItem"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "description": "总条数"
+          },
+          "page": {
+            "type": "integer",
+            "description": "页码"
+          },
+          "size": {
+            "type": "integer",
+            "description": "每页条数"
+          }
+        },
+        "required": [
+          "list",
+          "total",
+          "page",
+          "size"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "list",
+          "total",
+          "page",
+          "size"
+        ],
+        "description": "系统日志分页"
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "登录用户名"
+          },
+          "password": {
+            "type": "string",
+            "description": "登录密码"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "username",
+          "password"
+        ],
+        "description": "登录请求"
+      },
+      "ChangePasswordRequest": {
+        "type": "object",
+        "properties": {
+          "oldPassword": {
+            "type": "string",
+            "description": "原密码"
+          },
+          "newPassword": {
+            "type": "string",
+            "description": "新密码"
+          }
+        },
+        "required": [
+          "oldPassword",
+          "newPassword"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "oldPassword",
+          "newPassword"
+        ],
+        "description": "修改密码请求"
+      },
+      "AlarmStatusRequest": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "目标状态",
+            "enum": [
+              "PROCESSING",
+              "HANDLED",
+              "IGNORED",
+              "PENDING"
+            ]
+          },
+          "remark": {
+            "type": "string",
+            "description": "处置备注",
+            "nullable": true
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "status",
+          "remark"
+        ],
+        "description": "告警状态更新请求"
+      },
+      "LibraryRequest": {
+        "type": "object",
+        "properties": {
+          "libraryName": {
+            "type": "string",
+            "description": "人脸库名称"
+          },
+          "libraryType": {
+            "type": "string",
+            "description": "库类型",
+            "enum": [
+              "WHITE",
+              "BLACK",
+              "STRANGER"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "description": "说明",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态：1启用，0停用",
+            "nullable": true
+          },
+          "syncEdge": {
+            "type": "boolean",
+            "description": "是否立即同步边缘"
+          }
+        },
+        "required": [
+          "libraryName",
+          "libraryType"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "libraryName",
+          "libraryType",
+          "description",
+          "status",
+          "syncEdge"
+        ],
+        "description": "人脸库新增/修改请求"
+      },
+      "PersonRequest": {
+        "type": "object",
+        "properties": {
+          "libraryId": {
+            "type": "integer",
+            "description": "所属人脸库ID"
+          },
+          "personNo": {
+            "type": "string",
+            "description": "人员编号"
+          },
+          "name": {
+            "type": "string",
+            "description": "姓名"
+          },
+          "gender": {
+            "type": "string",
+            "description": "性别",
+            "enum": [
+              "MALE",
+              "FEMALE",
+              "UNKNOWN"
+            ]
+          },
+          "ageGroup": {
+            "type": "string",
+            "description": "年龄段/年龄",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号",
+            "nullable": true
+          },
+          "photoUrl": {
+            "type": "string",
+            "description": "照片路径",
+            "nullable": true
+          },
+          "validFrom": {
+            "type": "string",
+            "description": "有效期开始",
+            "nullable": true,
+            "format": "date"
+          },
+          "validTo": {
+            "type": "string",
+            "description": "有效期结束",
+            "nullable": true,
+            "format": "date"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态",
+            "nullable": true
+          },
+          "syncEdge": {
+            "type": "boolean",
+            "description": "是否立即同步边缘"
+          }
+        },
+        "required": [
+          "libraryId",
+          "personNo",
+          "name"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "libraryId",
+          "personNo",
+          "name",
+          "gender",
+          "ageGroup",
+          "phone",
+          "photoUrl",
+          "validFrom",
+          "validTo",
+          "status",
+          "syncEdge"
+        ],
+        "description": "人员新增/修改请求"
+      },
+      "DeviceRequest": {
+        "type": "object",
+        "properties": {
+          "deviceCode": {
+            "type": "string",
+            "description": "设备编码"
+          },
+          "deviceName": {
+            "type": "string",
+            "description": "设备名称"
+          },
+          "deviceType": {
+            "type": "string",
+            "description": "设备类型",
+            "enum": [
+              "CAMERA",
+              "EDGE_NODE"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "description": "设备型号",
+            "nullable": true
+          },
+          "ipAddress": {
+            "type": "string",
+            "description": "设备IP"
+          },
+          "port": {
+            "type": "integer",
+            "description": "端口",
+            "nullable": true
+          },
+          "protocol": {
+            "type": "string",
+            "description": "协议",
+            "nullable": true
+          },
+          "accessUser": {
+            "type": "string",
+            "description": "设备登录用户名",
+            "nullable": true
+          },
+          "accessSecret": {
+            "type": "string",
+            "description": "设备登录口令（服务端 AES 加密存储）",
+            "nullable": true
+          },
+          "remark": {
+            "type": "string",
+            "description": "备注",
+            "nullable": true
+          }
+        },
+        "required": [
+          "deviceCode",
+          "deviceName",
+          "deviceType",
+          "ipAddress"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "deviceCode",
+          "deviceName",
+          "deviceType",
+          "model",
+          "ipAddress",
+          "port",
+          "protocol",
+          "accessUser",
+          "accessSecret",
+          "remark"
+        ],
+        "description": "设备新增/修改请求"
+      },
+      "ChannelRequest": {
+        "type": "object",
+        "properties": {
+          "edgeId": {
+            "type": "integer",
+            "description": "所属边缘节点设备ID"
+          },
+          "cameraId": {
+            "type": "integer",
+            "description": "关联摄像头ID",
+            "nullable": true
+          },
+          "channelNo": {
+            "type": "string",
+            "description": "通道编号"
+          },
+          "channelName": {
+            "type": "string",
+            "description": "通道名称"
+          },
+          "faceLibraryId": {
+            "type": "integer",
+            "description": "绑定人脸库ID",
+            "nullable": true
+          },
+          "streamUrl": {
+            "type": "string",
+            "description": "RTSP地址",
+            "nullable": true
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态",
+            "nullable": true
+          }
+        },
+        "required": [
+          "edgeId",
+          "channelNo",
+          "channelName"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "edgeId",
+          "cameraId",
+          "channelNo",
+          "channelName",
+          "faceLibraryId",
+          "streamUrl",
+          "status"
+        ],
+        "description": "通道新增/修改请求"
+      },
+      "UserCreateRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "用户名"
+          },
+          "password": {
+            "type": "string",
+            "description": "密码"
+          },
+          "realName": {
+            "type": "string",
+            "description": "真实姓名"
+          },
+          "phone": {
+            "type": "string",
+            "description": "手机号",
+            "nullable": true
+          },
+          "roleId": {
+            "type": "integer",
+            "description": "角色ID"
+          },
+          "status": {
+            "type": "integer",
+            "description": "状态",
+            "nullable": true
+          }
+        },
+        "required": [
+          "username",
+          "password",
+          "realName",
+          "roleId"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "username",
+          "password",
+          "realName",
+          "phone",
+          "roleId",
+          "status"
+        ],
+        "description": "创建系统用户请求"
+      },
+      "EdgePushRequest": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "object",
+            "properties": {
+              "record": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "description": "边缘记录"
+                }
+              }
+            },
+            "required": [
+              "record"
+            ],
+            "x-apifox-ignore-properties": [],
+            "x-apifox-orders": [
+              "record"
+            ],
+            "description": "推送数据"
+          },
+          "record": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "description": "边缘记录"
+            }
+          }
+        },
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "data",
+          "record"
+        ],
+        "description": "边缘推送报文，data.record 或 record 均可"
+      }
+    },
+    "responses": {},
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "系统登录接口返回的 JWT"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "本地后端"
+    }
+  ],
+  "security": []
+}

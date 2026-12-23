@@ -1,0 +1,95 @@
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    context-path: /
+  tomcat:
+    uri-encoding: UTF-8
+
+spring:
+  application:
+    name: sensenebula-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/sensenebula?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQL57Dialect
+        jdbc:
+          time_zone: Asia/Shanghai
+    show-sql: false
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+
+logging:
+  level:
+    org.example.sensenebula: INFO
+    org.hibernate.SQL: WARN
+
+app:
+  # ---------- 边缘节点配置 ----------
+  edge:
+    base-url: ${EDGE_BASE_URL:http://192.168.1.101:80}
+    username: ${EDGE_USERNAME:admin}
+    password: ${EDGE_PASSWORD:admin123!}
+    connect-timeout-ms: ${EDGE_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${EDGE_READ_TIMEOUT_MS:10000}
+    # sessionid 空闲超过该时间则主动重新登录（设备侧 30 分钟过期）
+    session-idle-minutes: ${EDGE_SESSION_IDLE_MINUTES:25}
+    # 系统内用于承接通道和同步结果的默认边缘节点编码
+    device-code: ${EDGE_DEVICE_CODE:EDGE-192.168.1.101}
+    device-name: ${EDGE_DEVICE_NAME:实验室边缘节点}
+  # ---------- 系统 JWT 配置 ----------
+  jwt:
+    # 生产环境必须通过 JWT_SECRET 覆盖；至少 32 字节
+    secret: ${JWT_SECRET:SensenebulaCampusFaceRecognition2026SecretKey}
+    expire-minutes: ${JWT_EXPIRE_MINUTES:480}
+    issuer: sensenebula
+  # 设备登录口令入库加密（AES-GCM）；生产环境请覆盖
+  security:
+    aes-key: ${AES_KEY:SensenebulaAesKey2026ChangeMe}
+  # ---------- 同步任务配置 ----------
+  sync:
+    enabled: ${SYNC_ENABLED:true}
+    capture-enabled: ${SYNC_CAPTURE_ENABLED:true}
+    alarm-enabled: ${SYNC_ALARM_ENABLED:true}
+    today-stats-enabled: ${SYNC_TODAY_STATS_ENABLED:true}
+    # 定时拉取间隔（毫秒）
+    capture-fixed-delay-ms: ${SYNC_CAPTURE_FIXED_DELAY_MS:60000}
+    # 每次拉取向前回溯的分钟数，覆盖边缘延迟
+    capture-lookback-minutes: ${SYNC_CAPTURE_LOOKBACK_MINUTES:5}
+    # 应用首次启动时回溯的分钟数
+    initial-lookback-minutes: ${SYNC_INITIAL_LOOKBACK_MINUTES:1440}
+    page-size: ${SYNC_PAGE_SIZE:50}
+    max-pages: ${SYNC_MAX_PAGES:20}
+    # 可选推送校验 key（边缘节点“数据推送”配置的 http_key）
+    push-key: ${EDGE_PUSH_KEY:change-me}
+  # ---------- 初始化账号 ----------
+  bootstrap:
+    enabled: ${BOOTSTRAP_ENABLED:true}
+    admin-username: ${BOOTSTRAP_ADMIN_USERNAME:admin}
+    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:Admin@123456}
+    admin-real-name: ${BOOTSTRAP_ADMIN_REAL_NAME:系统管理员}
+    guard-username: ${BOOTSTRAP_GUARD_USERNAME:guard}
+    guard-password: ${BOOTSTRAP_GUARD_PASSWORD:Guard@123456}
+    viewer-username: ${BOOTSTRAP_VIEWER_USERNAME:viewer}
+    viewer-password: ${BOOTSTRAP_VIEWER_PASSWORD:Viewer@123456}
+  # ---------- 上传图片本地保存目录 ----------
+  upload:
+    dir: ${APP_UPLOAD_DIR:./uploads}

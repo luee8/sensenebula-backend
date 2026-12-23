@@ -1,0 +1,6 @@
+1.打开 Apifox 项目；
+2.选择 导入 → OpenAPI/Swagger；
+3.选择 apifox接口/后端接口导入文档.json；
+4.导入后，将服务器地址改成实际后端地址，例如 http://192.168.1.xxx:8080；
+5.先调用 /api/auth/login 获取 JWT；
+6.在 Apifox 的认证设置中选择 Bearer Token，粘贴 token，再调用其他接口。
