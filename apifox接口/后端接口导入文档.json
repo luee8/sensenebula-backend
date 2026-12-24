@@ -1873,7 +1873,7 @@
       "post": {
         "summary": "从边缘镜像人像库",
         "deprecated": false,
-        "description": "管理员调用边缘 3.1 查询库并镜像到本地。",
+        "description": "管理员调用边缘 3.1 查询库并镜像到本地；边缘已删除的本地已同步库会软停用，并在响应中返回 disabled/disabledLibraryIds。",
         "tags": [
           "人像库"
         ],
@@ -1893,7 +1893,7 @@
                       "type": "string"
                     },
                     "data": {
-                      "$ref": "#/components/schemas/MirrorResult"
+                      "$ref": "#/components/schemas/LibraryMirrorResult"
                     }
                   },
                   "required": [
@@ -3437,7 +3437,7 @@
       "post": {
         "summary": "从边缘镜像人像库",
         "deprecated": false,
-        "description": "管理员调用边缘 3.1 镜像人像库。",
+        "description": "管理员调用边缘 3.1 镜像人像库；边缘已删除的本地已同步库会软停用，并在响应中返回 disabled/disabledLibraryIds。",
         "tags": [
           "边缘同步"
         ],
@@ -3457,7 +3457,7 @@
                       "type": "string"
                     },
                     "data": {
-                      "$ref": "#/components/schemas/MirrorResult"
+                      "$ref": "#/components/schemas/LibraryMirrorResult"
                     }
                   },
                   "required": [
@@ -5589,6 +5589,39 @@
           "mirrored"
         ],
         "description": "镜像结果"
+      },
+      "LibraryMirrorResult": {
+        "type": "object",
+        "properties": {
+          "mirrored": {
+            "type": "integer",
+            "description": "从边缘返回并处理的人像库数量"
+          },
+          "disabled": {
+            "type": "integer",
+            "description": "本次软停用的本地库数量"
+          },
+          "disabledLibraryIds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "description": "被软停用的本地库ID",
+              "format": "int64"
+            }
+          }
+        },
+        "required": [
+          "mirrored",
+          "disabled",
+          "disabledLibraryIds"
+        ],
+        "x-apifox-ignore-properties": [],
+        "x-apifox-orders": [
+          "mirrored",
+          "disabled",
+          "disabledLibraryIds"
+        ],
+        "description": "人像库镜像结果；边缘已删除的本地已同步库会软停用"
       },
       "CapturePage": {
         "type": "object",

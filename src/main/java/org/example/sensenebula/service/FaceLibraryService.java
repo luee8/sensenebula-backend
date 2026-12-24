@@ -1,6 +1,7 @@
 package org.example.sensenebula.service;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import org.example.sensenebula.dto.LibraryMirrorResult;
 import org.example.sensenebula.dto.LibraryRequest;
 import org.example.sensenebula.dto.PageResult;
 import org.example.sensenebula.exception.BusinessException;
@@ -18,7 +19,9 @@ import org.springframework.util.StringUtils;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -26,12 +29,14 @@ import java.util.stream.Collectors;
  *
  * <p>本地库是系统主数据；创建/修改本地库后，按配置调用边缘节点 3.2/3.4 接口同步，
  * 成功时记录 external_id 和 sync_status=1，失败时保留本地数据并标记 sync_status=2，
- * 以便管理员重试，不把“未同步”误显示为“已同步”。</p>
+ * 以便管理员重试，不把“未同步”误显示为“已同步”。从边缘镜像时，本地存在但边缘已删除的
+ * 已同步库会做软停用，不物理删除，以保护人员、通道和历史抓拍引用。</p>
  */
 @Service
 public class FaceLibraryService {
 
     private static final Logger log = LoggerFactory.getLogger(FaceLibraryService.class);
+    private static final String EDGE_DELETED_MESSAGE = "边缘节点已删除该库，本地已软停用";
 
     private final FaceLibraryRepository libraryRepository;
     private final ChannelRepository channelRepository;
@@ -181,31 +186,46 @@ public class FaceLibraryService {
 
     /**
      * 从边缘节点 3.1 查询所有人像库并镜像到本地。
-     * 这是“边缘 Web 维护 + 本系统镜像”的兼容方式；不会删除本地已有库。
+     *
+     * <p>增量镜像：边缘返回的库按 lib_id/库名新增或更新。随后对账：本地 external_id 非空、
+     * 但不在本次边缘结果中的启用库，执行软停用（status=0、sync_status=2），保留人员、
+     * 通道绑定和历史抓拍引用，不做物理删除。若该库在边缘重新出现且是此前因边缘删除而停用的，
+     * 会自动恢复启用。</p>
      */
     @Transactional
-    public int syncLibrariesFromEdge() {
+    public LibraryMirrorResult syncLibrariesFromEdge() {
         EdgeApiClient.EdgeResult result = edgeApiClient.getAllLibraries();
         if (!result.isOk()) {
             throw new BusinessException(502, "查询边缘人像库失败：" + result.getMessage());
         }
+        LibraryMirrorResult mirrorResult = new LibraryMirrorResult();
         JsonNode data = result.getData();
         if (data == null || !data.isArray()) {
-            return 0;
+            sysLogService.record("人像库", "从边缘镜像人像库", "边缘返回数据不是数组，跳过对账", false);
+            return mirrorResult;
         }
-        int count = 0;
+
+        Set<String> edgeLibIds = new HashSet<>();
+        int mirrored = 0;
         for (JsonNode node : data) {
             String libId = text(node, "lib_id");
             String libName = text(node, "lib_name");
             if (!StringUtils.hasText(libId) || !StringUtils.hasText(libName)) {
                 continue;
             }
+            libId = libId.trim();
+            edgeLibIds.add(libId);
             FaceLibrary library = libraryRepository.findFirstByExternalId(libId)
                     .orElseGet(() -> libraryRepository.findByLibraryName(libName).orElse(null));
             if (library == null) {
                 library = new FaceLibrary();
                 library.setLibraryName(libName);
                 library.setCreatedBy(currentUser.userId());
+            } else if (library.getStatus() != null && library.getStatus() == 0
+                    && library.getSyncStatus() != null && library.getSyncStatus() == 2
+                    && EDGE_DELETED_MESSAGE.equals(library.getSyncMessage())) {
+                // 之前因边缘删除而软停用，现在边缘又有该库，自动恢复启用。
+                library.setStatus(1);
             }
             library.setExternalId(libId);
             library.setLibraryType(fromEdgeLibType(node.path("lib_type").asInt(0)));
@@ -213,10 +233,39 @@ public class FaceLibraryService {
             library.setLastSyncAt(LocalDateTime.now());
             library.setSyncMessage("从边缘节点镜像");
             libraryRepository.save(library);
-            count++;
+            mirrored++;
         }
-        sysLogService.record("人像库", "从边缘镜像人像库", "count=" + count, true);
-        return count;
+
+        // 对账：只处理 previously-synced（external_id 非空）且本地启用的库。
+        List<Long> disabledIds = new ArrayList<>();
+        for (FaceLibrary local : libraryRepository.findAll()) {
+            String externalId = local.getExternalId();
+            if (!StringUtils.hasText(externalId)) {
+                continue;
+            }
+            if (edgeLibIds.contains(externalId.trim())) {
+                continue;
+            }
+            if (local.getStatus() == null || local.getStatus() != 1) {
+                continue;
+            }
+            local.setStatus(0);
+            local.setSyncStatus(2);
+            local.setLastSyncAt(LocalDateTime.now());
+            local.setSyncMessage(EDGE_DELETED_MESSAGE);
+            libraryRepository.save(local);
+            disabledIds.add(local.getLibraryId());
+            log.info("本地人像库在边缘已不存在，已软停用：libraryId={}, externalId={}",
+                    local.getLibraryId(), externalId);
+        }
+
+        mirrorResult.setMirrored(mirrored);
+        mirrorResult.setDisabled(disabledIds.size());
+        mirrorResult.setDisabledLibraryIds(disabledIds);
+        sysLogService.record("人像库", "从边缘镜像人像库",
+                "mirrored=" + mirrored + ", disabled=" + disabledIds.size()
+                        + ", disabledLibraryIds=" + disabledIds, true);
+        return mirrorResult;
     }
 
     public List<FaceLibrary> all() {

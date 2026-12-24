@@ -2,6 +2,7 @@ package org.example.sensenebula.controller;
 
 import org.example.sensenebula.config.AppProperties;
 import org.example.sensenebula.dto.ApiResponse;
+import org.example.sensenebula.dto.LibraryMirrorResult;
 import org.example.sensenebula.dto.SyncResult;
 import org.example.sensenebula.security.RequireRole;
 import org.example.sensenebula.service.EdgeApiClient;
@@ -73,9 +74,8 @@ public class SyncController {
 
     @PostMapping("/libraries-from-edge")
     @RequireRole({"ADMIN"})
-    public ApiResponse<Map<String, Object>> librariesFromEdge() {
-        int count = libraryService.syncLibrariesFromEdge();
-        return ApiResponse.ok(java.util.Collections.singletonMap("mirrored", count));
+    public ApiResponse<LibraryMirrorResult> librariesFromEdge() {
+        return ApiResponse.ok(libraryService.syncLibrariesFromEdge());
     }
 
     @PostMapping("/persons-from-edge")

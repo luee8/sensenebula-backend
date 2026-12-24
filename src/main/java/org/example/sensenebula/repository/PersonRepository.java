@@ -14,6 +14,8 @@ public interface PersonRepository extends JpaRepository<Person, Long> {
 
     Optional<Person> findFirstByExternalId(String externalId);
 
+    Optional<Person> findFirstByLibraryIdAndExternalId(Long libraryId, String externalId);
+
     List<Person> findByLibraryId(Long libraryId);
 
     List<Person> findByLibraryIdAndStatus(Long libraryId, Integer status);

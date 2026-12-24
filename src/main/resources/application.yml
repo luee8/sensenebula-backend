@@ -72,10 +72,12 @@ app:
     today-stats-enabled: ${SYNC_TODAY_STATS_ENABLED:true}
     # 定时拉取间隔（毫秒）
     capture-fixed-delay-ms: ${SYNC_CAPTURE_FIXED_DELAY_MS:60000}
-    # 每次拉取向前回溯的分钟数，覆盖边缘延迟
+    # 续拉时至少回溯的分钟数，覆盖边缘延迟
     capture-lookback-minutes: ${SYNC_CAPTURE_LOOKBACK_MINUTES:5}
     # 应用首次启动时回溯的分钟数
     initial-lookback-minutes: ${SYNC_INITIAL_LOOKBACK_MINUTES:1440}
+    # 继拉时与上次同步时间重叠的分钟数，避免数据延迟造成漏单
+    overlap-minutes: ${SYNC_OVERLAP_MINUTES:1}
     page-size: ${SYNC_PAGE_SIZE:50}
     max-pages: ${SYNC_MAX_PAGES:20}
     # 可选推送校验 key（边缘节点“数据推送”配置的 http_key）

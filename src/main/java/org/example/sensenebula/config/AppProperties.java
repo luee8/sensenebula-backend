@@ -192,6 +192,8 @@ public class AppProperties {
         private long captureFixedDelayMs = 60000;
         private int captureLookbackMinutes = 5;
         private int initialLookbackMinutes = 1440;
+        /** 续拉时与上次同步时间重叠的分钟数，避免边缘数据延迟造成漏单。 */
+        private int overlapMinutes = 1;
         private int pageSize = 50;
         private int maxPages = 20;
         private String pushKey;
@@ -250,6 +252,14 @@ public class AppProperties {
 
         public void setInitialLookbackMinutes(int initialLookbackMinutes) {
             this.initialLookbackMinutes = initialLookbackMinutes;
+        }
+
+        public int getOverlapMinutes() {
+            return overlapMinutes;
+        }
+
+        public void setOverlapMinutes(int overlapMinutes) {
+            this.overlapMinutes = overlapMinutes;
         }
 
         public int getPageSize() {

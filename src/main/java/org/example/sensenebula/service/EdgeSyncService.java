@@ -107,11 +107,36 @@ public class EdgeSyncService {
             LocalDateTime stop = customStop == null ? LocalDateTime.now() : customStop;
             LocalDateTime start = customStart;
             if (start == null) {
-                boolean firstRun = lastCaptureSyncAt == null;
-                int lookback = firstRun
-                        ? properties.getSync().getInitialLookbackMinutes()
-                        : properties.getSync().getCaptureLookbackMinutes();
-                start = stop.minusMinutes(Math.max(lookback, 1));
+                boolean captureEnabled = properties.getSync().isCaptureEnabled();
+                boolean alarmEnabled = properties.getSync().isAlarmEnabled();
+                LocalDateTime last = null;
+                boolean missingLast = false;
+                if (captureEnabled) {
+                    if (lastCaptureSyncAt == null) {
+                        missingLast = true;
+                    } else {
+                        last = lastCaptureSyncAt;
+                    }
+                }
+                if (alarmEnabled) {
+                    if (lastAlarmSyncAt == null) {
+                        missingLast = true;
+                    } else if (last == null || lastAlarmSyncAt.isBefore(last)) {
+                        last = lastAlarmSyncAt;
+                    }
+                }
+                if (!captureEnabled && !alarmEnabled) {
+                    start = stop.minusMinutes(Math.max(properties.getSync().getInitialLookbackMinutes(), 1));
+                } else if (last == null || missingLast) {
+                    // 任一启用频道还没完成过首次同步，按首次回溯窗口拉取，避免只拉最后几分钟。
+                    start = stop.minusMinutes(Math.max(properties.getSync().getInitialLookbackMinutes(), 1));
+                } else {
+                    // 从较早的那个频道的上次同步时间续拉，并保留重叠窗口。
+                    // 这样即使抓拍同步成功、告警同步失败，或者应用停机一段时间，下次也能补齐中断区间。
+                    int overlap = Math.max(properties.getSync().getOverlapMinutes(),
+                            properties.getSync().getCaptureLookbackMinutes());
+                    start = last.minusMinutes(Math.max(overlap, 0));
+                }
             }
             if (start.isAfter(stop)) {
                 throw new BusinessException(400, "同步开始时间不能晚于结束时间");
@@ -259,12 +284,10 @@ public class EdgeSyncService {
                 detail = new FaceCaptureDetail();
                 detail.setCaptureId(capture.getCaptureId());
             }
-            if (library != null) {
-                detail.setFaceLibraryId(library.getLibraryId());
-            }
-            if (person != null) {
-                detail.setPersonId(person.getPersonId());
-            }
+            // 以本次边缘记录为准：如果当前记录已不再命中人员/人脸库，必须清空旧关联，
+            // 否则旧人员（例如已从边缘删除的 wei）会一直挂在历史抓拍和告警上。
+            detail.setFaceLibraryId(library == null ? null : library.getLibraryId());
+            detail.setPersonId(person == null ? null : person.getPersonId());
             detail.setSimilarity(similarity);
             detail.setMatchResult(resolveMatchResult(node, libType, alarmType, similarity, threshold, alarmQuery));
             applyFaceAttr(node, detail);
@@ -278,16 +301,21 @@ public class EdgeSyncService {
                 int level = "2".equals(alarmType) || "3".equals(alarmType) ? 2 : 1;
                 String dbAlarmType = ("2".equals(alarmType) || "3".equals(alarmType))
                         ? "FACE_STRANGER" : "FACE_BLACKLIST";
-                LocalDateTime alarmTime = DateUtils.parseDateTime(text(node, "create_time"));
-                if (alarmTime == null) {
-                    alarmTime = captureTime;
-                }
+                // 3.16 的 create_time 是库图/人员图片的创建时间，不是告警发生时间；
+                // 真正的抓拍/告警时间在 trigger 字段（已解析为 captureTime）。若误用 create_time，
+                // 同一个人所有历史告警会显示成同一张库图的创建时间。
+                LocalDateTime alarmTime = captureTime;
                 int affected = jdbcTemplate.update(
                         "INSERT IGNORE INTO alarm (capture_id, alarm_type, alarm_level, alarm_time, alarm_status) "
                                 + "VALUES (?, ?, ?, ?, 'PENDING')",
                         capture.getCaptureId(), dbAlarmType, level, alarmTime);
                 if (affected > 0) {
                     alarmInserted = 1;
+                } else {
+                    // 已存在的 3.16 告警，补正历史 alarm_time（之前版本误用了 create_time）。
+                    jdbcTemplate.update(
+                            "UPDATE alarm SET alarm_time = ? WHERE capture_id = ? AND alarm_type = ?",
+                            alarmTime, capture.getCaptureId(), dbAlarmType);
                 }
             } else {
                 // 触发器以 NOW() 生成 alarm_time；这里按需求改为边缘抓拍时间。
@@ -357,7 +385,12 @@ public class EdgeSyncService {
         if (!StringUtils.hasText(imgId)) {
             return null;
         }
-        Person person = personRepository.findFirstByExternalId(imgId).orElse(null);
+        // 先在当前人脸库内按边缘图片ID查找，避免同一个 img_id 被其他库的历史人员误复用。
+        Person person = library == null ? null
+                : personRepository.findFirstByLibraryIdAndExternalId(library.getLibraryId(), imgId).orElse(null);
+        if (person == null && library == null) {
+            person = personRepository.findFirstByExternalId(imgId).orElse(null);
+        }
         if (person == null) {
             // 抓拍查询通常只带 img_id，不一定带姓名；没有姓名/人员信息时不强行造一条人员档案。
             if (library == null || !StringUtils.hasText(personName)) {

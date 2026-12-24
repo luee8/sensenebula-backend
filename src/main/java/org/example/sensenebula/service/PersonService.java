@@ -323,7 +323,7 @@ public class PersonService {
         if (!StringUtils.hasText(imgId)) {
             return 0;
         }
-        Person person = personRepository.findFirstByExternalId(imgId).orElse(null);
+        Person person = personRepository.findFirstByLibraryIdAndExternalId(library.getLibraryId(), imgId).orElse(null);
         String personNo = imgId.length() > 50 ? imgId.substring(0, 50) : imgId;
         if (person == null) {
             person = personRepository.findByLibraryIdAndPersonNo(library.getLibraryId(), personNo).orElse(null);

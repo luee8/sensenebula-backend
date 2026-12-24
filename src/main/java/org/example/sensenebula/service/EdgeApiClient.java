@@ -46,8 +46,8 @@ public class EdgeApiClient {
     private final AppProperties properties;
     private final Object sessionLock = new Object();
 
-    private volatile String sessionId;
-    private volatile long lastUsedAt = 0L;
+    private volatile String sessionId;  //保存sessionId
+    private volatile long lastUsedAt = 0L;  // 记录获取时间，可以触发超时重登
 
     public EdgeApiClient(RestTemplate restTemplate, ObjectMapper objectMapper, AppProperties properties) {
         this.restTemplate = restTemplate;

@@ -104,7 +104,7 @@ $env:SYNC_ENABLED='false'   # 只手动演示或暂时没有设备时关闭
 $env:SYNC_ENABLED='true'    # 开启每分钟自动拉取
 ```
 
-定时任务默认每 60 秒执行一次，启动 15 秒后首次执行；每轮拉取最近 5 分钟的数据，首次启动回溯 24 小时。同步目标为边缘接口 3.13（抓拍）、3.16（告警）、3.27（当天统计）。
+定时任务默认每 60 秒执行一次，启动 15 秒后首次执行；首次启动回溯 24 小时。之后从抓拍/告警各自上次同步时间中较早的一个开始续拉，并保留重叠窗口（默认 5 分钟），避免一侧同步失败或应用停机造成漏单。同步目标为边缘接口 3.13（抓拍）、3.16（告警）、3.27（当天统计）。
 
 ## 5. 主要 REST 接口
 
@@ -134,7 +134,7 @@ Authorization: Bearer <JWT>
 | PUT | `/api/alarms/{id}/status` | 处置告警 | ADMIN、GUARD |
 | GET/POST/PUT/DELETE | `/api/face-libraries` | 人像库管理 | 查询：登录；写：ADMIN |
 | POST | `/api/face-libraries/{id}/sync` | 同步本地库到边缘 | ADMIN |
-| POST | `/api/face-libraries/sync-from-edge` | 从边缘镜像库 | ADMIN |
+| POST | `/api/face-libraries/sync-from-edge` | 从边缘镜像库（边缘已删除的本地已同步库会软停用） | ADMIN |
 | GET/POST/PUT/DELETE | `/api/persons` | 人员管理 | 查询：登录；写：ADMIN |
 | POST | `/api/persons/{id}/photo` | 上传人员照片 | ADMIN |
 | GET | `/api/persons/{id}/photo` | 人员照片代理 | 登录/`token` 参数 |
@@ -147,7 +147,7 @@ Authorization: Bearer <JWT>
 | GET | `/api/stats/rank` | 通道抓拍排行 | 登录 |
 | POST | `/api/sync/trigger` | 手动触发边缘同步 | ADMIN |
 | GET | `/api/sync/status` | 同步/边缘会话状态 | 登录 |
-| POST | `/api/sync/libraries-from-edge` | 从边缘镜像人像库 | ADMIN |
+| POST | `/api/sync/libraries-from-edge` | 从边缘镜像人像库（边缘已删除的本地已同步库会软停用） | ADMIN |
 | POST | `/api/sync/persons-from-edge` | 从边缘镜像人员 | ADMIN |
 | GET/POST/PUT | `/api/system/users` | 用户管理 | ADMIN |
 | GET | `/api/system/roles` | 角色列表 | ADMIN |
@@ -181,6 +181,7 @@ Invoke-RestMethod -Uri http://127.0.0.1:8080/api/face/captures `
 - `msg_id=257` 登录，响应 `data.session_id`（部分设备版本 `data` 直接为字符串）保存到后端内存；
 - 后续请求由 `EdgeApiClient` 在请求头 `sessionid` 中携带；空闲超过 25 分钟自动重登，`code=-141` 自动重登并重试一次；
 - 3.13/3.16 数据写入抓拍主表与人脸明细表，3.16 额外补告警；3.13 黑名单/陌生人告警由数据库触发器生成；
+- 3.16 的 `create_time` 是库图/人员图片创建时间，不是告警发生时间；告警时间使用 `trigger`（抓拍时间），避免同一人的历史告警全部显示成库图创建时间；
 - 人员照片通过 3.7 单张人脸图片入库接口上传；库/人员同步状态记录在 `face_library`、`person` 的 `sync_status` 字段；
 - 图片/导出文件通过 `http://ip:port/ws/{资源路径}` 下载，需带 `sessionid`；
 - 边缘 sessionid 与系统 JWT 完全分离，sessionid 不返回给前端。

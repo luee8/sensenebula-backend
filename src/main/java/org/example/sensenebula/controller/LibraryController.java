@@ -1,6 +1,7 @@
 package org.example.sensenebula.controller;
 
 import org.example.sensenebula.dto.ApiResponse;
+import org.example.sensenebula.dto.LibraryMirrorResult;
 import org.example.sensenebula.dto.LibraryRequest;
 import org.example.sensenebula.dto.PageResult;
 import org.example.sensenebula.model.FaceLibrary;
@@ -79,11 +80,10 @@ public class LibraryController {
         return ApiResponse.ok(libraryService.syncToEdge(library));
     }
 
-    /** 从边缘节点查询所有人像库并镜像到本地。 */
+    /** 从边缘节点查询所有人像库并镜像到本地；边缘已删除的本地已同步库会软停用。 */
     @PostMapping("/sync-from-edge")
     @RequireRole({"ADMIN"})
-    public ApiResponse<Map<String, Object>> syncFromEdge() {
-        int count = libraryService.syncLibrariesFromEdge();
-        return ApiResponse.ok(java.util.Collections.singletonMap("mirrored", count));
+    public ApiResponse<LibraryMirrorResult> syncFromEdge() {
+        return ApiResponse.ok(libraryService.syncLibrariesFromEdge());
     }
 }
