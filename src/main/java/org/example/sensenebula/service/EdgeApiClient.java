@@ -85,7 +85,7 @@ public class EdgeApiClient {
         }
         this.sessionId = sid;
         this.lastUsedAt = System.currentTimeMillis();
-        log.info("边缘节点登录成功，sessionid 已更新（{}...）", sid.length() > 6 ? sid.substring(0, 6) : sid);
+        log.info("边缘节点登录成功，sessionid 已更新");
     }
 
     /**
@@ -424,8 +424,17 @@ public class EdgeApiClient {
         if (!StringUtils.hasText(resourcePath)) {
             throw new BusinessException(400, "资源路径为空");
         }
+        String path = resourcePath.replace('\\', '/').trim();
+        String lowerPath = path.toLowerCase(java.util.Locale.ROOT);
+        if (path.startsWith("http://") || path.startsWith("https://")
+                || path.startsWith("//") || path.contains("..")
+                || lowerPath.contains("%2e") || lowerPath.contains("%2f") || lowerPath.contains("%5c")
+                || path.indexOf('?') >= 0 || path.indexOf('#') >= 0
+                || path.indexOf('\r') >= 0 || path.indexOf('\n') >= 0) {
+            throw new BusinessException(400, "非法的边缘资源路径");
+        }
         ensureSession();
-        String url = baseUrl() + "/ws/" + resourcePath.replaceFirst("^/+", "");
+        String url = baseUrl() + "/ws/" + path.replaceFirst("^/+", "");
         HttpHeaders headers = new HttpHeaders();
         if (StringUtils.hasText(sessionId)) {
             headers.set("sessionid", sessionId);

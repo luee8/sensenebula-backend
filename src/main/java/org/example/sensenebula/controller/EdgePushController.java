@@ -14,6 +14,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
 /**
  * 可选：接收边缘节点 HTTP 数据推送。
  *
@@ -23,6 +26,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/edge")
 public class EdgePushController {
+
+    private static final String INSECURE_DEFAULT_PUSH_KEY = "change-me";
 
     private final EdgeSyncService edgeSyncService;
     private final AppProperties properties;
@@ -39,8 +44,13 @@ public class EdgePushController {
             @RequestBody JsonNode payload) {
         String configured = properties.getSync().getPushKey();
         String provided = StringUtils.hasText(headerKey) ? headerKey : queryKey;
-        if (!StringUtils.hasText(configured) || !configured.equals(provided)) {
-            throw new BusinessException(403, "推送校验失败：http_key 不正确");
+        // 未配置或仍使用源码默认值时拒绝推送，避免默认 http_key 被用来伪造边缘数据。
+        if (!StringUtils.hasText(configured) || configured.length() < 16
+                || INSECURE_DEFAULT_PUSH_KEY.equals(configured)
+                || !StringUtils.hasText(provided)
+                || !MessageDigest.isEqual(configured.getBytes(StandardCharsets.UTF_8),
+                provided.getBytes(StandardCharsets.UTF_8))) {
+            throw new BusinessException(403, "推送校验失败：http_key 不正确或未配置");
         }
         return ApiResponse.ok(edgeSyncService.handlePush(payload));
     }

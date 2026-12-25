@@ -40,6 +40,7 @@ public class SysUser {
     @Column(name = "real_name", nullable = false, length = 50)
     private String realName;
 
+    @JsonIgnore
     @Column(name = "phone", length = 20)
     private String phone;
 

@@ -69,11 +69,17 @@ public class SysLogService {
     }
 
     private String clientIp(HttpServletRequest request) {
-        String forwarded = request.getHeader("X-Forwarded-For");
-        if (StringUtils.hasText(forwarded)) {
-            return limit(forwarded.split(",")[0].trim(), 45);
+        String remote = request.getRemoteAddr();
+        // 只有本机反向代理（如 Vite/本机 Nginx）才信任 X-Forwarded-For，避免外部请求伪造审计 IP。
+        boolean loopback = "127.0.0.1".equals(remote) || "::1".equals(remote)
+                || "0:0:0:0:0:0:0:1".equals(remote);
+        if (loopback) {
+            String forwarded = request.getHeader("X-Forwarded-For");
+            if (StringUtils.hasText(forwarded)) {
+                return limit(forwarded.split(",")[0].trim(), 45);
+            }
         }
-        return limit(request.getRemoteAddr(), 45);
+        return limit(remote, 45);
     }
 
     private String limit(String value, int max) {

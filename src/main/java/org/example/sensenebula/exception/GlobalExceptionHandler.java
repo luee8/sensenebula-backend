@@ -59,6 +59,8 @@ public class GlobalExceptionHandler {
 
     private HttpStatus httpStatus(int code) {
         switch (code) {
+            case 400:
+                return HttpStatus.BAD_REQUEST;
             case 401:
                 return HttpStatus.UNAUTHORIZED;
             case 403:
@@ -67,6 +69,12 @@ public class GlobalExceptionHandler {
                 return HttpStatus.NOT_FOUND;
             case 409:
                 return HttpStatus.CONFLICT;
+            case 429:
+                return HttpStatus.TOO_MANY_REQUESTS;
+            case 500:
+                return HttpStatus.INTERNAL_SERVER_ERROR;
+            case 502:
+                return HttpStatus.BAD_GATEWAY;
             default:
                 return HttpStatus.BAD_REQUEST;
         }

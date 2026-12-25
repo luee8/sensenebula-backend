@@ -2,6 +2,7 @@ package org.example.sensenebula.model;
 
 
 import javax.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -38,6 +39,7 @@ public class Person {
     @Column(name = "age_group", length = 20)
     private String ageGroup;
 
+    @JsonIgnore
     @Column(name = "phone", length = 20)
     private String phone;
 

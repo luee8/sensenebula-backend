@@ -72,7 +72,11 @@ public class AuthService {
 
     public void logout() {
         SysUser user = currentUser.getUserOrNull();
-        sysLogService.record(user == null ? null : user.getUserId(), "认证", "系统用户登出", "前端丢弃 JWT", true);
+        String token = currentUser.currentToken();
+        if (token != null && !token.trim().isEmpty()) {
+            jwtService.revokeToken(token);
+        }
+        sysLogService.record(user == null ? null : user.getUserId(), "认证", "系统用户登出", "JWT 已撤销", true);
     }
 
     /** 当前登录用户修改自己的密码。 */
@@ -88,7 +92,11 @@ public class AuthService {
         }
         user.setPasswordHash(passwordEncoder.encode(request.getNewPassword()));
         userRepository.save(user);
-        sysLogService.record(user.getUserId(), "认证", "修改密码", "密码修改成功", true);
+        String token = currentUser.currentToken();
+        if (token != null && !token.trim().isEmpty()) {
+            jwtService.revokeToken(token);
+        }
+        sysLogService.record(user.getUserId(), "认证", "修改密码", "密码修改成功，当前 JWT 已撤销", true);
     }
 
     public static LoginResponse.LoginUserView toView(SysUser user) {

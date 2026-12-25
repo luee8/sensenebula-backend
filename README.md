@@ -74,10 +74,19 @@ $env:EDGE_BASE_URL='http://192.168.1.101:80'
 $env:EDGE_USERNAME='admin'
 $env:EDGE_PASSWORD='实验室边缘节点密码'
 
-# 课程环境建议设置；正式环境必须替换
+# 正式环境必须配置；JWT_SECRET 至少 32 字节
 $env:JWT_SECRET='至少32字节的随机密钥'
 $env:AES_KEY='设备口令加密密钥'
+# 只有启用边缘 HTTP 推送时才需要；不配置时推送接口拒绝请求
+$env:EDGE_PUSH_KEY='至少16位的自定义推送校验 key'
 ```
+
+安全说明：
+
+- `JWT_SECRET` 未配置或仍是旧版默认值时，启动时会生成临时随机密钥，后端重启后原 JWT 会失效；生产环境应配置固定密钥；
+- `AES_KEY` 未配置或不足 16 位时，登记设备如果填写 `accessSecret` 会失败，避免用弱密钥保存设备口令；
+- `EDGE_PUSH_KEY` 未配置时，`/api/edge/push` 会返回 403；
+- 默认账号密码只用于课程环境，部署后应立即修改。
 
 其余配置见 [application.yml](src/main/resources/application.yml)，包括同步开关、拉取回溯窗口、分页大小、默认管理员账号等。
 

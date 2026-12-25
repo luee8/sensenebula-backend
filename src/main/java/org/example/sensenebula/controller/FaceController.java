@@ -58,6 +58,8 @@ public class FaceController {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.IMAGE_JPEG);
         headers.setCacheControl("no-store");
+        headers.set("X-Content-Type-Options", "nosniff");
+        headers.set("Referrer-Policy", "no-referrer");
         return ResponseEntity.ok().headers(headers).body(bytes);
     }
 }

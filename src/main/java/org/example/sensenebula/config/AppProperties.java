@@ -172,7 +172,7 @@ public class AppProperties {
 
     /** 数据库设备口令等敏感数据的加密配置。 */
     public static class Security {
-        private String aesKey = "SensenebulaAesKey2026ChangeMe";
+        private String aesKey = "";
 
         public String getAesKey() {
             return aesKey;

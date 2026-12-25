@@ -52,6 +52,7 @@ public class JwtAuthInterceptor implements HandlerInterceptor {
         }
 
         request.setAttribute(AuthAttributes.CURRENT_USER, user);
+        request.setAttribute(AuthAttributes.CURRENT_TOKEN, token);
 
         // 角色校验：方法级注解优先，其次类级注解。
         if (handler instanceof HandlerMethod) {
@@ -76,8 +77,18 @@ public class JwtAuthInterceptor implements HandlerInterceptor {
         if (StringUtils.hasText(authorization) && authorization.startsWith("Bearer ")) {
             return authorization.substring(7).trim();
         }
-        // 兼容 <img src="/api/...?token=xxx"> 的场景。
-        String token = request.getParameter("token");
-        return StringUtils.hasText(token) ? token.trim() : null;
+        // 仅图片代理接口兼容 ?token=xxx；其它接口只接受 Authorization 请求头，
+        // 避免 JWT 出现在 URL、浏览器历史、代理日志或 Referer 中。
+        if ("GET".equalsIgnoreCase(request.getMethod()) && isImageProxyPath(request.getRequestURI())) {
+            String token = request.getParameter("token");
+            return StringUtils.hasText(token) ? token.trim() : null;
+        }
+        return null;
+    }
+
+    private boolean isImageProxyPath(String uri) {
+        return uri != null
+                && (uri.matches("^/api/face/captures/\\d+/image/?$")
+                || uri.matches("^/api/persons/\\d+/photo/?$"));
     }
 }

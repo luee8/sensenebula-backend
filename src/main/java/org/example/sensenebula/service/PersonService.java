@@ -152,8 +152,16 @@ public class PersonService {
         person.setName(request.getName().trim());
         person.setGender(normalizeGender(request.getGender()));
         person.setAgeGroup(request.getAgeGroup());
-        person.setPhone(request.getPhone());
-        person.setPhotoUrl(request.getPhotoUrl());
+        // 列表/详情返回的手机号是脱敏值；更新时请求未携带 phone 则保留原值，
+        // 避免前端编辑其他字段时把数据库里的手机号覆盖成“138****1234”。
+        if (request.getPhone() != null) {
+            String phone = request.getPhone().trim();
+            person.setPhone(phone.isEmpty() ? null : phone);
+        }
+        // 照片通过专用上传接口维护；未携带 photoUrl 时保留原有本地/边缘图片路径。
+        if (request.getPhotoUrl() != null) {
+            person.setPhotoUrl(request.getPhotoUrl());
+        }
         person.setValidFrom(request.getValidFrom());
         person.setValidTo(request.getValidTo());
     }

@@ -44,6 +44,17 @@ public class CurrentUser {
         return user == null ? null : user.getUserId();
     }
 
+    /** 当前请求携带的 JWT；定时任务或无请求上下文时返回 null。 */
+    public String currentToken() {
+        RequestAttributes attributes = RequestContextHolder.getRequestAttributes();
+        if (!(attributes instanceof ServletRequestAttributes)) {
+            return null;
+        }
+        Object value = ((ServletRequestAttributes) attributes).getRequest()
+                .getAttribute(AuthAttributes.CURRENT_TOKEN);
+        return value instanceof String ? (String) value : null;
+    }
+
     public String roleCode() {
         SysUser user = getUserOrNull();
         return user == null || user.getRole() == null ? null : user.getRole().getRoleCode();

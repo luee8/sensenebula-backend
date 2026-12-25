@@ -110,8 +110,12 @@ public class DeviceService {
         device.setAccessUser(request.getAccessUser());
         // 课程项目中设备口令只用于运维记录；真正调用边缘接口的口令在 app.edge 配置中。
         if (StringUtils.hasText(request.getAccessSecret())) {
+            String aesKey = properties.getSecurity().getAesKey();
+            if (!StringUtils.hasText(aesKey) || aesKey.length() < 16) {
+                throw new BusinessException(500, "AES_KEY 未配置或长度不足 16 位，无法安全保存设备口令");
+            }
             // 设备口令入库前用 AES-GCM 加密；接口响应通过 @JsonIgnore 隐藏。
-            device.setAccessSecret(AesUtils.encrypt(request.getAccessSecret(), properties.getSecurity().getAesKey()));
+            device.setAccessSecret(AesUtils.encrypt(request.getAccessSecret(), aesKey));
         }
         device.setRemark(request.getRemark());
     }
